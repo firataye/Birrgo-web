@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYD Lotter App - የእጣው ደንቦች እና መረጃዎች</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Background image container */
+        .hero-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('b.png') no-repeat center center/cover;
+            z-index: -2;
+        }
+
+        /* Clearer overlay with minimal blur */
+        .hero-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 5, 0.55);
+            backdrop-filter: blur(1px);
+            -webkit-backdrop-filter: blur(1px);
+            z-index: -1;
+        }
+
+        /* Fixed Top Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 6%;
+            background: rgba(5, 5, 5, 0.7);
+            backdrop-filter: blur(4px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #ff1a1a;
+        }
+
+        /* Main Content Section */
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 82px 16px 20px 16px; 
+            flex-grow: 1;
+            overflow-y: auto;
+            max-width: 680px;
+            margin: 0 auto;
+            width: 100%;
+            scrollbar-width: none;
+        }
+
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .page-title h1 {
+            font-size: clamp(1.45rem, 3.2vw, 2rem);
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        .page-title h1 span {
+            background: linear-gradient(90deg, #ff1a1a, #ff7b7b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-title p {
+            font-size: clamp(0.95rem, 2vw, 1.2rem);
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .page-title p span {
+            background: linear-gradient(90deg, #ff1a1a, #ff7b7b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Info Card Container */
+        .info-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        .info-card {
+            background: rgba(15, 15, 15, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 3.5px solid #ff1a1a;
+            border-radius: 11px;
+            padding: 12px 14px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.5);
+        }
+
+        .info-card h3 {
+            font-size: 1.05rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .info-card ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .info-card li {
+            font-size: 0.86rem;
+            color: #dedede;
+            margin-bottom: 4px;
+            line-height: 1.35;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .info-card li::before {
+            content: "•";
+            color: #ff1a1a;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .info-card p {
+            font-size: 0.86rem;
+            color: #dedede;
+            line-height: 1.35;
+        }
+
+        /* Action Button Container - Fixed to bottom spacing */
+        .action-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: auto; /* Pushes the button to the bottom gracefully */
+            margin-bottom: 15px;
+            perspective: 1000px;
+        }
+
+        /* White 3D Animated Luxury Button ("CONTINUE") */
+        .btn-continue {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #000000;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 17px 0;
+            width: 80%;
+            max-width: 350px;
+            border-radius: 16px;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            
+            transform-style: preserve-3d;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 10px 25px rgba(255, 255, 255, 0.15),
+                0 0 50px rgba(255, 255, 255, 0.1),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg);
+            }
+            50% {
+                transform: translateY(-5px) rotateX(2deg);
+            }
+        }
+
+        .btn-continue:hover {
+            animation-play-state: paused;
+            transform: translateY(-6px) scale(1.02) rotateX(4deg);
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 
+                0 10px 15px rgba(0, 0, 0, 0.4),
+                0 20px 40px rgba(255, 255, 255, 0.3),
+                0 0 80px rgba(255, 255, 255, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-continue:active {
+            transform: translateY(-2px) scale(0.98) rotateX(0deg);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.4),
+                0 5px 15px rgba(255, 255, 255, 0.2),
+                inset 0 2px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* --- NETWORK STATUS POPUP STYLES --- */
+        .net-banner {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -160%);
+            width: calc(100% - 32px);
+            max-width: 440px;
+            background: #111827;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 9999;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s;
+        }
+        .net-banner.visible {
+            transform: translate(-50%, 0);
+        }
+        .net-banner.offline {
+            background: #991b1b;
+        }
+        .net-banner.slow {
+            background: #b45309;
+        }
+        .net-banner.online {
+            background: #059669;
+        }
+        .net-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .net-banner-title {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .net-banner-sub {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .net-banner-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .net-banner-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #aaaaaa;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Layer -->
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <!-- Wide Network Status Popup Banner -->
+    <div id="networkStatusBanner" class="net-banner" role="status" aria-live="polite">
+        <div class="net-banner-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            <div>
+                <div class="net-banner-title" id="netBannerTitle">No Internet Connection</div>
+                <div class="net-banner-sub" id="netBannerSub">Showing cached data. Reconnecting automatically...</div>
+            </div>
+        </div>
+        <button type="button" class="net-banner-btn" onclick="window.location.reload()">Retry</button>
+    </div>
+
+    <!-- Fixed Top Header -->
+    <header>
+        <a href="index.html" class="logo">BYD <span>LOTTER</span></a>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        <div class="page-title">
+            <h1>የእጣው ደንቦች እና <span>መረጃዎች</span></h1>
+            <p><span>አንድ ዕድል...</span> ሕይወትዎን ይቀይሩ!</p>
+        </div>
+
+        <div class="info-container">
+            <!-- Card 1 -->
+            <div class="info-card">
+                <h3> የእጣው ዓላማ</h3>
+                <p>በዘመናዊ የኤሌክትሪክ ተሽከርካሪ ባለቤት የሚያደርግ አስተማማኝ እና ግልጽ የሎተሪ አጋጣሚ።</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="info-card">
+                <h3>የተሳታፊዎች መስፈርት</h3>
+                <ul>
+                    <li>ዕድሜያቸው 18 እና በላይ የሆነ።</li>
+                    <li>የተመዘገበ ትክክለኛ መለያ (Account) ያለው።</li>
+                </ul>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="info-card">
+                <h3>እንዴት መሳተፍ ይቻላል?</h3>
+                <ul>
+                    <li>መተግበሪያውን ይክፈቱ።</li>
+                    <li>የእጣ ትኬት በመግዛት ዕድልዎን ያንቁ።</li>
+                </ul>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="info-card">
+                <h3>አሸናፊዎችን መምረጥ</h3>
+                <ul>
+                    <li>በዲጂታል ፍትሃዊ ስርዓት ይመረጣሉ።</li>
+                    <li>በ30 ቀን ውስጥ ሽልማታቸውን ይረከባሉ።</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Animated White Continue Button -->
+        <div class="action-container">
+            <a href="car2.html" class="btn-continue">Continue</a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2026 BYD Lotter App. መብቱ በህግ የተጠበቀ ነው።
+    </footer>
+
+    <!-- Service Worker & Network Monitor Script -->
+    <script>
+        const netBanner = document.getElementById('networkStatusBanner');
+        const netTitle = document.getElementById('netBannerTitle');
+        const netSub = document.getElementById('netBannerSub');
+        let hideBannerTimer = null;
+
+        function showNetworkPopup(state) {
+            clearTimeout(hideBannerTimer);
+            netBanner.classList.remove('offline', 'slow', 'online');
+
+            if (state === 'OFFLINE') {
+                netBanner.classList.add('offline', 'visible');
+                netTitle.innerText = 'You Are Offline';
+                netSub.innerText = 'Check your mobile connection.';
+            } else if (state === 'SLOW') {
+                netBanner.classList.add('slow', 'visible');
+                netTitle.innerText = 'Slow Internet Detected';
+                netSub.innerText = 'Loaded cached page for fast speed.';
+            } else if (state === 'ONLINE') {
+                if (!netBanner.classList.contains('visible')) return;
+                netBanner.classList.add('online', 'visible');
+                netTitle.innerText = 'Back Online';
+                netSub.innerText = 'Connection restored successfully.';
+                hideBannerTimer = setTimeout(() => {
+                    netBanner.classList.remove('visible');
+                }, 3000);
+            }
+        }
+
+        window.addEventListener('offline', () => showNetworkPopup('OFFLINE'));
+        window.addEventListener('online', () => showNetworkPopup('ONLINE'));
+
+        if (navigator.connection) {
+            const checkConnectionSpeed = () => {
+                if (!navigator.onLine) return;
+                const type = navigator.connection.effectiveType;
+                if (type === 'slow-2g' || type === '2g') {
+                    showNetworkPopup('SLOW');
+                }
+            };
+            navigator.connection.addEventListener('change', checkConnectionSpeed);
+            checkConnectionSpeed();
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.log('Service Worker registration failed:', err);
+                });
+            });
+
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'NETWORK_STATUS') {
+                    showNetworkPopup(event.data.status);
+                }
+            });
+        }
+
+        if (!navigator.onLine) {
+            showNetworkPopup('OFFLINE');
+        }
+    </script>
+
+</body>
+</html>

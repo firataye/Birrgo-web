@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BYD Lotter — Payment & Receipt Scanning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    
+    <style>
+        :root {
+            --accent-red: #ff1a1a;
+            --scan-cyan: #00e5ff;
+            --text-light: #ffffff;
+            --text-muted: #dedede;
+            --card-bg: rgba(15, 15, 15, 0.78);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 5px 18px rgba(0, 0, 0, 0.5);
+            --border-radius-md: 11px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.2px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: transparent;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Fixed Background Image Container */
+        .hero-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('b.png') no-repeat center center/cover;
+            filter: blur(2px);
+            -webkit-filter: blur(2px);
+            transform: scale(1.05);
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.25);
+            z-index: -1;
+        }
+
+        /* Fixed Top Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 6%;
+            background: rgba(5, 5, 5, 0.7);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #ff1a1a;
+        }
+
+        .top-header-back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .top-header-back-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Main Content Area */
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 82px 16px 20px 16px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-width: 680px;
+            margin: 0 auto;
+            width: 100%;
+            scrollbar-width: none;
+            gap: 12px;
+            z-index: 3;
+            position: relative;
+        }
+
+        main::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Info Card Container */
+        .payment-gateway-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-left: 3.5px solid var(--accent-red);
+            border-radius: var(--border-radius-md);
+            padding: 16px;
+            box-shadow: var(--card-shadow);
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .drawer-step-light-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #a1a1aa;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .bank-details-box {
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9px;
+            padding: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+            font-size: 0.88rem;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: #a1a1aa;
+            font-weight: 500;
+        }
+
+        .detail-val {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .account-number-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-copy-acc {
+            background: rgba(255, 26, 26, 0.2);
+            color: #ff7b7b;
+            border: 1px solid rgba(255, 26, 26, 0.3);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copy-acc:hover {
+            background: rgba(255, 26, 26, 0.35);
+        }
+
+        /* Receipt Upload Area - Increased Height & Padding */
+        .upload-receipt-card {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            background: rgba(20, 20, 20, 0.6);
+            border-radius: 12px;
+            padding: 22px 16px;
+            text-align: center;
+            transition: all 0.2s ease;
+            margin-bottom: 12px;
+            cursor: pointer;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-receipt-card:hover {
+            border-color: var(--accent-red);
+            background: rgba(255, 26, 26, 0.06);
+        }
+
+        .receipt-thumbnail {
+            width: 100%;
+            max-height: 240px;
+            height: 200px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .upload-receipt-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .upload-receipt-sub {
+            font-size: 0.78rem;
+            color: #a1a1aa;
+        }
+
+        /* Reduced Width Luxury 3D Animated White Continue Button */
+        .action-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            perspective: 1000px;
+        }
+
+        .btn-drawer-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #000000;
+            font-size: 1.05rem;
+            font-weight: 800;
+            padding: 15px 0;
+            width: 85%;
+            max-width: 330px;
+            border-radius: 16px;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            gap: 8px;
+            transform-style: preserve-3d;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 10px 25px rgba(255, 255, 255, 0.15),
+                0 0 50px rgba(255, 255, 255, 0.1),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% { transform: translateY(0) rotateX(0deg); }
+            50% { transform: translateY(-5px) rotateX(2deg); }
+        }
+
+        .btn-drawer-submit:hover {
+            animation-play-state: paused;
+            transform: translateY(-6px) scale(1.02) rotateX(4deg);
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 
+                0 10px 15px rgba(0, 0, 0, 0.4),
+                0 20px 40px rgba(255, 255, 255, 0.3),
+                0 0 80px rgba(255, 255, 255, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-drawer-submit:active {
+            transform: translateY(-2px) scale(0.98) rotateX(0deg);
+        }
+
+        /* 3D Interactive Cancel Trigger */
+        .cancel-trigger-wrapper {
+            perspective: 1000px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .btn-3d-cancel {
+            width: 85%;
+            max-width: 330px;
+            background: linear-gradient(145deg, #ef4444, #dc2626);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 0 #b91c1c, 0 6px 12px rgba(220, 38, 38, 0.2);
+            transition: all 0.15s ease;
+        }
+
+        .btn-3d-cancel:hover {
+            transform: translateY(-2px);
+        }
+
+        .icon-3d-box {
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Modals & Overlays */
+        .modal-overlay {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 8, 15, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex !important;
+        }
+
+        .centered-popup-card {
+            background: #111622;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 100%;
+            max-width: 365px;
+            padding: 20px;
+            border-radius: 18px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.85);
+            text-align: center;
+            color: #fff;
+            animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPopIn {
+            from { opacity: 0; transform: scale(0.94) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* --- PROFESSIONAL RECEIPT SCANNER UI --- */
+        .pro-scanner-card {
+            padding: 16px 16px 22px 16px;
+            background: #101520;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pro-scanner-viewport {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            background: #070a10;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9);
+        }
+
+        .pro-scanner-viewport img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+            z-index: 1;
+        }
+
+        .hud-corner {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-color: rgba(0, 229, 255, 0.65);
+            border-style: solid;
+            z-index: 3;
+            pointer-events: none;
+        }
+        .hud-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+        .hud-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+        .hud-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+        .hud-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+        .pro-scan-beam {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 3px;
+            background: #7ef9ff;
+            box-shadow: 
+                0 0 8px #00e5ff,
+                0 0 18px #00e5ff,
+                0 0 32px rgba(0, 229, 255, 0.85);
+            z-index: 4;
+            animation: proLaserSweep 2.2s ease-in-out infinite alternate;
+        }
+
+        .pro-scan-beam::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(to top, rgba(0, 229, 255, 0.24), rgba(0, 229, 255, 0));
+            pointer-events: none;
+        }
+
+        @keyframes proLaserSweep {
+            0% { top: 4%; }
+            100% { top: 95%; }
+        }
+
+        .pro-scan-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 5px;
+            letter-spacing: -0.1px;
+        }
+
+        .pro-scan-subtitle {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .verifying-spinner-card {
+            padding: 28px 22px;
+            background: #141923;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pro-spinner-ring {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 16px auto;
+            border: 3.5px solid rgba(255, 255, 255, 0.12);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spinRing 0.85s linear infinite;
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.75rem;
+            color: #aaaaaa;
+            z-index: 10;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- NETWORK STATUS POPUP STYLES --- */
+        .net-banner {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -160%);
+            width: calc(100% - 32px);
+            max-width: 420px;
+            background: #111827;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 9999;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s;
+        }
+        .net-banner.visible {
+            transform: translate(-50%, 0);
+        }
+        .net-banner.offline {
+            background: #991b1b;
+        }
+        .net-banner.slow {
+            background: #b45309;
+        }
+        .net-banner.online {
+            background: #059669;
+        }
+        .net-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .net-banner-title {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .net-banner-sub {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .net-banner-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .net-banner-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Wide Network Status Popup Banner -->
+    <div id="networkStatusBanner" class="net-banner" role="status" aria-live="polite">
+        <div class="net-banner-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            <div>
+                <div class="net-banner-title" id="netBannerTitle">No Internet Connection</div>
+                <div class="net-banner-sub" id="netBannerSub">Showing cached data. Reconnecting automatically...</div>
+            </div>
+        </div>
+        <button type="button" class="net-banner-btn" onclick="window.location.reload()">Retry</button>
+    </div>
+
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <header>
+        <a href="index.html" class="top-header-back-btn" id="headerCloseBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </a>
+        <div class="logo">BYD <span>LOTTER</span></div>
+        <div style="width: 34px;"></div>
+    </header>
+
+    <main>
+        <div class="payment-gateway-card">
+            <div class="drawer-step-light-title">RECEIPT SCAN & VERIFICATION</div>
+
+            <div class="bank-details-box" style="background: rgba(127, 29, 29, 0.2); border-color: rgba(220, 38, 38, 0.3);">
+                <div class="detail-row">
+                    <span class="detail-label">Raffle Position:</span>
+                    <span class="detail-val" id="dispTicketNum" style="color: #ffd700; font-weight: 800;">#---</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">City / Location:</span>
+                    <span class="detail-val" id="dispCity">---</span>
+                </div>
+            </div>
+
+            <div class="bank-details-box">
+                <div class="detail-row">
+                    <span class="detail-label">Order Ref:</span>
+                    <span class="detail-val" id="drawerDispRef">BG-000000</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Merchant Name:</span>
+                    <span class="detail-val" id="drawerDispMerchant">---</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Account No:</span>
+                    <div class="account-number-wrapper">
+                        <span class="detail-val" id="drawerDispAccount">---</span>
+                        <button type="button" class="btn-copy-acc" id="copyAccBtn">
+                            <span id="copyBtnText">Copy</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" style="color:#ff7b7b;">Amount:</span>
+                    <span class="detail-val" id="drawerDispAmount" style="color:#ff7b7b;">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Upload Area (Increased height and padding) -->
+            <div class="upload-receipt-card" id="uploadAreaCard">
+                <img id="imagePreview" class="receipt-thumbnail" src="" alt="Receipt Preview" style="display:none;">
+                <span class="upload-receipt-title" id="receipt-title">Upload Transfer Receipt</span>
+                <p class="upload-receipt-sub" id="receipt-sub">Click to select screenshot (Auto OCR Scan)</p>
+                <input type="file" id="receipt-file" accept="image/png, image/jpeg, image/jpg, image/*" style="display:none;">
+            </div>
+
+            <div class="action-container">
+                <button type="button" class="btn-drawer-submit" id="submitDepositReceiptBtn">Continue</button>
+            </div>
+            
+            <div class="cancel-trigger-wrapper">
+                <button type="button" class="btn-3d-cancel" id="cancelTicketTriggerBtn">
+                    <div class="icon-3d-box">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </div>
+                    <span>Cancel Ticket </span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 2026 BYD Lotter App. መብቱ በህግ የተጠበቀ ነው።
+    </footer>
+
+    <div class="modal-overlay" id="scanningOverlay">
+        <div class="centered-popup-card pro-scanner-card">
+            <div class="pro-scanner-viewport">
+                <div class="hud-corner hud-tl"></div>
+                <div class="hud-corner hud-tr"></div>
+                <div class="hud-corner hud-bl"></div>
+                <div class="hud-corner hud-br"></div>
+                <div class="pro-scan-beam"></div>
+                <img id="scanModalThumbnail" src="" alt="Scanning Receipt">
+            </div>
+            <div class="pro-scan-title" id="scanTitleText">Scanning Receipt Image ...</div>
+            <div class="pro-scan-subtitle" id="scanSubText">Detecting payment details and reference code</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="verifyingOverlay">
+        <div class="centered-popup-card verifying-spinner-card">
+            <div class="pro-spinner-ring"></div>
+            <div class="pro-scan-title" id="verifyTitleText">Verifying Payment</div>
+            <div class="pro-scan-subtitle" id="verifySubText">Checking recipient details and duplicate records...</div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="statusAlertModal">
+        <div class="centered-popup-card" id="statusAlertCard" style="background:#141923;">
+            <div class="status-icon-circle" id="statusAlertIcon" style="width:48px; height:48px; margin:0 auto 12px auto; border-radius:50%; display:flex; align-items:center; justify-content:center;"></div>
+            <div class="status-msg-title" id="statusAlertTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:6px; color:#ffffff;">Notification</div>
+            <div class="status-msg-desc" id="statusAlertMessage" style="font-size:0.84rem; color:#94a3b8; line-height:1.45; margin-bottom:18px;">Details...</div>
+            <button type="button" class="btn-status-close" id="statusAlertCloseBtn" style="width:100%; padding:12px; background:#0b0e14; color:#ffffff; border:1px solid rgba(255,255,255,0.12); border-radius:10px; font-weight:700; cursor:pointer;">OK</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cancelModal">
+        <div class="centered-popup-card" style="text-align: left;">
+            <div style="font-size: 1.05rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; text-align: center;">Cancel & Erase Ticket</div>
+            <div style="font-size: 0.8rem; color: #a1a1aa; margin-bottom: 14px; text-align: center;">Please select the reason why you are cancelling this ticket:</div>
+            
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px;">
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="cancelReason" value="I have not want buy" checked style="accent-color: #ff1a1a; width: 15px; height: 15px;"> I have not want buy
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="cancelReason" value="Change ticket number" style="accent-color: #ff1a1a; width: 15px; height: 15px;"> Change ticket number
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="cancelReason" value="System error" style="accent-color: #ff1a1a; width: 15px; height: 15px;"> System error
+                </label>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; font-weight: 500;">
+                    <input type="radio" name="cancelReason" value="Found alternative payment method" style="accent-color: #ff1a1a; width: 15px; height: 15px;"> Found alternative payment method
+                </label>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="button" id="cancelModalBackBtn" style="flex: 1; padding: 11px; background: rgba(255,255,255,0.1); border: none; border-radius: 10px; font-weight: 700; color: #fff; cursor: pointer;">Back</button>
+                <button type="button" id="confirmCancelBtn" style="flex: 1; padding: 11px; background: #dc2626; border: none; border-radius: 10px; font-weight: 700; color: #fff; cursor: pointer;">Confirm & Erase</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="ocrCanvas" style="display:none;"></canvas>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, get, push, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCRHoIZf1ZPR9m3YYTv-I9CfwyGqsSOMWo",
+            authDomain: "byd-87f69.firebaseapp.com",
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com",
+            projectId: "byd-87f69",
+            storageBucket: "byd-87f69.firebasestorage.app",
+            messagingSenderId: "2317445154",
+            appId: "1:2317445154:web:4275cbb0f46b28f64f827b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let activeUserPhone = "";
+        let completeRawCardSequence = "";
+        
+        let selectedFileBlob = null;
+        let extractedOcrText = ""; 
+        let backgroundExtractedTxnRef = "";
+        let isReceiptValidImage = false;
+        let isOcrProcessing = false;
+
+        let dynamicAdminAccounts = {};
+        let dynamicTicketPrice = null;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentOrderRef = sessionStorage.getItem('pending_byd_orderRef') || urlParams.get('ref') || 'BG-' + Math.floor(100000 + Math.random() * 900000);
+        let ticketKey = sessionStorage.getItem('pending_byd_ticketKey') || urlParams.get('ticketKey');
+        const txKey = sessionStorage.getItem('pending_byd_txKey') || urlParams.get('depositRef');
+        const userCity = sessionStorage.getItem('pending_byd_location') || urlParams.get('location') || 'Not specified';
+        const selectedMethodKey = sessionStorage.getItem('pending_byd_selectedMethod') || localStorage.getItem('pending_byd_selectedMethod') || 'cbe';
+        let validatedTicketNumber = Number(sessionStorage.getItem('pending_byd_ticketNum') || urlParams.get('ticketNum') || 1);
+
+        function normalizePhoneNumber(phoneStr) {
+            if (!phoneStr) return "";
+            return phoneStr.replace(/\D/g, ''); 
+        }
+
+        function cleanTxnStr(str) {
+            if (!str) return "";
+            return str.toString().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        }
+
+        function clearReceiptBox() {
+            const imgPreview = document.getElementById('imagePreview');
+            imgPreview.src = "";
+            imgPreview.style.display = "none";
+            document.getElementById('receipt-title').innerText = "Upload Transfer Receipt";
+            document.getElementById('receipt-sub').innerText = "Click to select screenshot (Auto OCR Scan)";
+            document.getElementById('receipt-file').value = "";
+            
+            selectedFileBlob = null;
+            extractedOcrText = "";
+            backgroundExtractedTxnRef = "";
+            isReceiptValidImage = false;
+            isOcrProcessing = false;
+        }
+
+        function showPopupState(type, title, message) {
+            const modal = document.getElementById('statusAlertModal');
+            const icon = document.getElementById('statusAlertIcon');
+            const closeBtn = document.getElementById('statusAlertCloseBtn');
+            
+            document.getElementById('statusAlertTitle').innerText = title;
+            document.getElementById('statusAlertMessage').innerText = message;
+
+            if (type === 'success') {
+                icon.style.background = "rgba(16, 185, 129, 0.18)";
+                icon.style.color = "#34d399";
+                icon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                closeBtn.style.background = "#ffffff";
+                closeBtn.style.color = "#000000";
+            } else {
+                icon.style.background = "rgba(239, 68, 68, 0.16)";
+                icon.style.color = "#f87171";
+                icon.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+                closeBtn.style.background = "#0b0e14";
+                closeBtn.style.color = "#ffffff";
+            }
+
+            modal.classList.add('active');
+        }
+
+        function toggleScanningModal(show, title = "Scanning Receipt Image ...", subtitle = "Detecting payment details and reference code") {
+            const overlay = document.getElementById('scanningOverlay');
+            document.getElementById('scanTitleText').innerText = title;
+            document.getElementById('scanSubText').innerText = subtitle;
+            if (show) {
+                document.getElementById('verifyingOverlay').classList.remove('active');
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function toggleVerifyingModal(show, title = "Verifying Payment", subtitle = "Checking recipient details and duplicate records...") {
+            const overlay = document.getElementById('verifyingOverlay');
+            document.getElementById('verifyTitleText').innerText = title;
+            document.getElementById('verifySubText').innerText = subtitle;
+            if (show) {
+                document.getElementById('scanningOverlay').classList.remove('active');
+                overlay.classList.add('active');
+            } else {
+                overlay.classList.remove('active');
+            }
+        }
+
+        function openCancelModal() {
+            document.getElementById('cancelModal').classList.add('active');
+        }
+
+        function closeCancelModal() {
+            document.getElementById('cancelModal').classList.remove('active');
+        }
+
+        async function confirmCancelTicket() {
+            const selectedReasonEl = document.querySelector('input[name="cancelReason"]:checked');
+            const selectedReason = selectedReasonEl ? selectedReasonEl.value : "I have not want buy";
+            const confirmBtn = document.getElementById('confirmCancelBtn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerText = 'Erasing...';
+
+            try {
+                const atomicUpdates = {};
+                if (ticketKey) atomicUpdates[`/new_byd/tickets/${ticketKey}`] = null;
+                if (txKey) atomicUpdates[`/users/${completeRawCardSequence}/transactions/${txKey}`] = null;
+
+                const cancelLogRef = push(ref(db, 'new_byd/cancellations'));
+                atomicUpdates[`/new_byd/cancellations/${cancelLogRef.key}`] = {
+                    ticketNum: validatedTicketNumber,
+                    userPhone: completeRawCardSequence,
+                    reason: selectedReason,
+                    timestamp: Date.now(),
+                    orderRef: currentOrderRef
+                };
+
+                await update(ref(db), atomicUpdates);
+                sessionStorage.clear();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            } catch (err) {
+                console.error("Error cancelling:", err);
+                confirmBtn.disabled = false;
+                confirmBtn.innerText = 'Confirm & Erase';
+                closeCancelModal();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            activeUserPhone = localStorage.getItem('auth_session_phone') || "251900000000";
+            completeRawCardSequence = normalizePhoneNumber(activeUserPhone);
+
+            if (ticketKey) {
+                try {
+                    const ticketSnap = await get(ref(db, `new_byd/tickets/${ticketKey}`));
+                    if (ticketSnap.exists()) {
+                        const ticketData = ticketSnap.val();
+                        if (ticketData.ticketNum !== undefined) validatedTicketNumber = Number(ticketData.ticketNum);
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+
+            if (isNaN(validatedTicketNumber)) {
+                const storedTicketNum = sessionStorage.getItem('pending_byd_ticketNum') || localStorage.getItem('pending_byd_ticketNum');
+                validatedTicketNumber = (storedTicketNum && storedTicketNum !== 'null') ? Number(storedTicketNum) : Math.floor(1 + Math.random() * 9999);
+            }
+
+            document.getElementById('dispTicketNum').innerText = `#${validatedTicketNumber}`;
+            document.getElementById('dispCity').innerText = userCity;
+            document.getElementById('drawerDispRef').innerText = currentOrderRef;
+
+            await fetchAdminPaymentData();
+
+            document.getElementById('headerCloseBtn').addEventListener('click', (e) => { e.preventDefault(); window.location.href = 'index.html'; });
+            document.getElementById('cancelTicketTriggerBtn').addEventListener('click', openCancelModal);
+            document.getElementById('cancelModalBackBtn').addEventListener('click', closeCancelModal);
+            document.getElementById('confirmCancelBtn').addEventListener('click', confirmCancelTicket);
+            document.getElementById('copyAccBtn').addEventListener('click', copyMerchantAccount);
+            document.getElementById('uploadAreaCard').addEventListener('click', () => { document.getElementById('receipt-file').click(); });
+
+            document.getElementById('statusAlertCloseBtn').addEventListener('click', () => {
+                document.getElementById('statusAlertModal').classList.remove('active');
+                if (document.getElementById('statusAlertTitle').innerText.includes("Submitted")) {
+                    window.location.href = "index.html";
+                }
+            });
+
+            document.getElementById('receipt-file').addEventListener('change', handleReceiptSelectAndBackgroundOcr);
+            document.getElementById('submitDepositReceiptBtn').addEventListener('click', submitDepositAndTicketPipeline);
+        });
+
+        async function fetchAdminPaymentData() {
+            try {
+                const storedPrice = sessionStorage.getItem('pending_byd_ticketPrice');
+                if (storedPrice && !isNaN(Number(storedPrice))) {
+                    dynamicTicketPrice = Number(storedPrice);
+                }
+
+                const settingsSnap = await get(ref(db, 'new_byd_settings'));
+                if (settingsSnap.exists()) {
+                    const data = settingsSnap.val();
+                    if (dynamicTicketPrice === null) {
+                        const rawPrice = data.price ?? data.ticket_price ?? data.ticketPrice ?? data.amount;
+                        if (rawPrice !== undefined && !isNaN(Number(rawPrice))) {
+                            dynamicTicketPrice = Number(rawPrice);
+                        }
+                    }
+                    if (data.accounts) {
+                        dynamicAdminAccounts = data.accounts;
+                        const config = data.accounts[selectedMethodKey] || Object.values(data.accounts)[0] || {};
+                        document.getElementById('drawerDispMerchant').innerText = config.holder_name || config.name || 'BYD Lotter PLC';
+                        document.getElementById('drawerDispAccount').innerText = config.number || config.account || '---';
+                    }
+                }
+                if (dynamicTicketPrice === null) dynamicTicketPrice = 1000;
+                document.getElementById('drawerDispAmount').innerText = dynamicTicketPrice.toLocaleString() + " Birr";
+            } catch (err) {
+                dynamicTicketPrice = 1000;
+                document.getElementById('drawerDispAmount').innerText = "1,000 Birr";
+            }
+        }
+
+        function copyMerchantAccount() {
+            const accountNo = document.getElementById('drawerDispAccount').innerText;
+            if (!accountNo || accountNo === '---') return;
+            navigator.clipboard.writeText(accountNo).then(() => {
+                const copyBtnText = document.getElementById('copyBtnText');
+                copyBtnText.innerText = 'Copied!';
+                setTimeout(() => copyBtnText.innerText = 'Copy', 2000);
+            });
+        }
+
+        function preprocessImageForOcr(imageSource) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const canvas = document.getElementById('ocrCanvas');
+                    const ctx = canvas.getContext('2d');
+                    const scale = Math.min(1100 / img.width, 1100 / img.height, 1);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => resolve(imageSource);
+                img.src = imageSource;
+            });
+        }
+
+        function compressImageForDatabase(imageSource) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const canvas = document.getElementById('ocrCanvas');
+                    const ctx = canvas.getContext('2d');
+                    const maxDim = 600;
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height *= maxDim / width;
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width *= maxDim / height;
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+                img.onerror = () => resolve(imageSource);
+                img.src = imageSource;
+            });
+        }
+
+        function extractSmartTransactionId(rawText) {
+            const labeledRegex = /(?:transaction\s*(?:id|ref(?:erence)?|no)|ref(?:erence)?\s*(?:no|number|code)?|receipt\s*no)[\s:.-]+([A-Z0-9]{8,22})/i;
+            const labeledMatch = rawText.match(labeledRegex);
+            if (labeledMatch && labeledMatch[1]) {
+                return cleanTxnStr(labeledMatch[1]);
+            }
+
+            const ignoredWords = ["SOURCEACCOUNT", "RECEIVERACCOUNT", "TRANSACTION", "COMPLETED", "SUCCESSFUL", "BANKOFABYSSINIA", "COMMERCIAL"];
+            const matches = rawText.match(/\b([A-Z0-9]{8,20})\b/gi);
+            if (matches && matches.length > 0) {
+                for (let match of matches) {
+                    const c = cleanTxnStr(match);
+                    if (
+                        c.length >= 8 &&
+                        /\d/.test(c) &&
+                        /[A-Z]/.test(c) &&
+                        !ignoredWords.some(w => c.includes(w))
+                    ) {
+                        return c;
+                    }
+                }
+            }
+            return "";
+        }
+
+        async function runOcrProcess(imageSource) {
+            toggleScanningModal(true, "Scanning Receipt Image ...", "Detecting payment details and reference code");
+            const startTime = Date.now();
+
+            try {
+                const optimizedImage = await preprocessImageForOcr(imageSource);
+                const result = await Tesseract.recognize(optimizedImage, 'eng');
+                const rawText = result.data.text || "";
+                extractedOcrText = rawText.toLowerCase();
+
+                const elapsed = Date.now() - startTime;
+                if (elapsed < 2000) {
+                    await new Promise(r => setTimeout(r, 2000 - elapsed));
+                }
+
+                const financialKeywords = ["transaction", "transfer", "completed", "cbe", "telebirr", "bank", "amount", "birr", "successful", "paid", "ref", "account", "ebirr", "deposit", "payment", "etb", "receipt", "abyssinia", "awash", "dashen"];
+                const isReceiptMatch = financialKeywords.some(kw => extractedOcrText.includes(kw));
+
+                if (!isReceiptMatch || extractedOcrText.length < 8) {
+                    isReceiptValidImage = false;
+                    toggleScanningModal(false);
+                    return false;
+                }
+
+                isReceiptValidImage = true;
+                backgroundExtractedTxnRef = extractSmartTransactionId(rawText);
+
+                toggleScanningModal(false);
+                return true;
+            } catch (err) {
+                isReceiptValidImage = false;
+                toggleScanningModal(false);
+                return false;
+            }
+        }
+
+        async function handleReceiptSelectAndBackgroundOcr(e) {
+            if (e.target.files.length > 0) {
+                selectedFileBlob = e.target.files[0];
+                isOcrProcessing = true;
+
+                const reader = new FileReader();
+                reader.onload = async function(event) {
+                    const imgPreview = document.getElementById('imagePreview');
+                    const scanModalThumb = document.getElementById('scanModalThumbnail');
+                    
+                    imgPreview.src = event.target.result;
+                    imgPreview.style.display = "block";
+                    scanModalThumb.src = event.target.result;
+
+                    document.getElementById('receipt-title').innerText = "Receipt Attached";
+                    document.getElementById('receipt-sub').innerText = selectedFileBlob.name;
+
+                    const valid = await runOcrProcess(event.target.result);
+                    if (!valid) {
+                        clearReceiptBox();
+                        showPopupState("invalid", "Not a Valid Receipt", "The uploaded image does not contain valid payment receipt text.");
+                    }
+                    isOcrProcessing = false;
+                };
+                reader.readAsDataURL(selectedFileBlob);
+            }
+        }
+
+        async function checkDuplicateTxnRef(txnRef) {
+            if (!txnRef) return false;
+            try {
+                const dupQuery = query(ref(db, 'new_byd/deposits'), orderByChild('txnRef'), equalTo(txnRef));
+                const snap = await get(dupQuery);
+                return snap.exists();
+            } catch (err) {
+                console.warn("Duplicate check skipped:", err);
+                return false;
+            }
+        }
+
+        async function submitDepositAndTicketPipeline() {
+            const imgPreview = document.getElementById('imagePreview');
+            const submitBtn = document.getElementById('submitDepositReceiptBtn');
+
+            if (!imgPreview.src || imgPreview.style.display === "none" || !selectedFileBlob) {
+                showPopupState("invalid", "Receipt Image Required", "Please attach your payment receipt screenshot.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+
+            if (isOcrProcessing) {
+                toggleScanningModal(true, "Scanning Receipt Image ...", "Detecting payment details and reference code");
+                while (isOcrProcessing) await new Promise(r => setTimeout(r, 200));
+                toggleScanningModal(false);
+            }
+
+            if (!isReceiptValidImage) {
+                submitBtn.disabled = false;
+                clearReceiptBox();
+                showPopupState("invalid", "Not Original Receipt", "The photo does not appear to be an official payment receipt.");
+                return;
+            }
+
+            toggleVerifyingModal(true, "Verifying Payment", "Checking recipient details and duplicate records...");
+
+            try {
+                if (backgroundExtractedTxnRef) {
+                    const isDuplicate = await checkDuplicateTxnRef(backgroundExtractedTxnRef);
+                    if (isDuplicate) {
+                        await new Promise(r => setTimeout(r, 700));
+                        toggleVerifyingModal(false);
+                        submitBtn.disabled = false;
+                        showPopupState("invalid", "Duplicate", `Transaction ID (${backgroundExtractedTxnRef}) has already been submitted.`);
+                        return;
+                    }
+                }
+
+                let detectedTxnRef = backgroundExtractedTxnRef || "TXN-" + Math.floor(10000000 + Math.random() * 90000000);
+                const merchantObj = dynamicAdminAccounts[selectedMethodKey] || {};
+
+                // Compress image safely to fit database payload requirements
+                const compressedReceiptUrl = await compressImageForDatabase(imgPreview.src);
+
+                const depositRefNode = push(ref(db, 'new_byd/deposits'));
+                const adminNotifRefNode = push(ref(db, 'new_byd/notifications'));
+
+                const depositData = {
+                    depositId: depositRefNode.key,
+                    ref: currentOrderRef, 
+                    txnRef: detectedTxnRef, 
+                    method: merchantObj.name || selectedMethodKey.toUpperCase(),
+                    userId: completeRawCardSequence, 
+                    amount: dynamicTicketPrice, 
+                    status: 'pending', 
+                    receiptUrl: compressedReceiptUrl,
+                    ticketNum: validatedTicketNumber,
+                    location: userCity,
+                    timestamp: Date.now()
+                };
+
+                const atomicUpdates = {};
+                atomicUpdates[`/new_byd/deposits/${depositRefNode.key}`] = depositData;
+                atomicUpdates[`/new_byd/notifications/${adminNotifRefNode.key}`] = {
+                    type: 'NEW_DEPOSIT',
+                    depositId: depositRefNode.key,
+                    userPhone: completeRawCardSequence,
+                    amount: dynamicTicketPrice,
+                    ticketNum: validatedTicketNumber,
+                    txnRef: detectedTxnRef,
+                    status: 'unread',
+                    timestamp: Date.now()
+                };
+
+                if (ticketKey) {
+                    atomicUpdates[`/new_byd/tickets/${ticketKey}/status`] = 'pending';
+                    atomicUpdates[`/new_byd/tickets/${ticketKey}/depositRef`] = depositRefNode.key;
+                    atomicUpdates[`/new_byd/tickets/${ticketKey}/txnRef`] = detectedTxnRef;
+                }
+
+                await update(ref(db), atomicUpdates);
+
+                toggleVerifyingModal(false);
+                submitBtn.disabled = false;
+                clearReceiptBox();
+
+                showPopupState("success", "Deposit Submitted Successfully", `Your payment receipt has been verified! Position #${validatedTicketNumber} is now pending approval.`);
+
+            } catch (err) {
+                toggleVerifyingModal(false);
+                submitBtn.disabled = false;
+                showPopupState("invalid", "Network Error", "Unable to submit deposit verification to database. Please try again.");
+            }
+        }
+    </script>
+
+    <!-- Network Status Popup Script -->
+    <script>
+        const netBanner = document.getElementById('networkStatusBanner');
+        const netTitle = document.getElementById('netBannerTitle');
+        const netSub = document.getElementById('netBannerSub');
+        let hideBannerTimer = null;
+
+        function showNetworkPopup(state) {
+            clearTimeout(hideBannerTimer);
+            netBanner.classList.remove('offline', 'slow', 'online');
+
+            if (state === 'OFFLINE') {
+                netBanner.classList.add('offline', 'visible');
+                netTitle.innerText = 'You Are Offline';
+                netSub.innerText = 'Check your mobile connection.';
+            } else if (state === 'SLOW') {
+                netBanner.classList.add('slow', 'visible');
+                netTitle.innerText = 'Slow Internet Detected';
+                netSub.innerText = 'Loaded cached page for fast speed.';
+            } else if (state === 'ONLINE') {
+                if (!netBanner.classList.contains('visible')) return;
+                netBanner.classList.add('online', 'visible');
+                netTitle.innerText = 'Back Online';
+                netSub.innerText = 'Connection restored successfully.';
+                hideBannerTimer = setTimeout(() => {
+                    netBanner.classList.remove('visible');
+                }, 3000);
+            }
+        }
+
+        window.addEventListener('offline', () => showNetworkPopup('OFFLINE'));
+        window.addEventListener('online', () => showNetworkPopup('ONLINE'));
+
+        if (navigator.connection) {
+            const checkConnectionSpeed = () => {
+                if (!navigator.onLine) return;
+                const type = navigator.connection.effectiveType;
+                if (type === 'slow-2g' || type === '2g') {
+                    showNetworkPopup('SLOW');
+                }
+            };
+            navigator.connection.addEventListener('change', checkConnectionSpeed);
+            checkConnectionSpeed();
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.log('Service Worker registration failed:', err);
+                });
+            });
+
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'NETWORK_STATUS') {
+                    showNetworkPopup(event.data.status);
+                }
+            });
+        }
+
+        if (!navigator.onLine) {
+            showNetworkPopup('OFFLINE');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYD Raffle - Create Account</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-size: 13px; /* Further reduced base font size */
+        }
+
+        /* Background image container */
+        .hero-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('b.png') no-repeat center center/cover;
+            z-index: -2;
+        }
+
+        /* Overlay with subtle blur */
+        .hero-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.28) 0%, rgba(5,5,5,0.72) 100%);
+            backdrop-filter: blur(1.5px);
+            -webkit-backdrop-filter: blur(1.5px);
+            z-index: -1;
+        }
+
+        /* Header / Logo */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 8%;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #ff1a1a;
+        }
+
+        /* Main Content Section */
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 8px 20px 20px 20px;
+            flex-grow: 1;
+            z-index: 10;
+            max-width: 650px;
+            margin: 0 auto;
+            width: 100%;
+            gap: 8px;
+        }
+
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 2px;
+            width: 100%;
+        }
+
+        .page-title h1 {
+            font-size: clamp(1.1rem, 2.3vw, 1.4rem);
+            font-weight: 800;
+            margin-bottom: 2px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        .page-title h1 span {
+            background: linear-gradient(90deg, #ff1a1a, #ff7b7b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-title p {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Bold Glassmorphism Card */
+        .intro-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.09) 0%, rgba(15, 15, 15, 0.45) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-left: 4px solid #ff1a1a;
+            border-radius: 11px;
+            padding: 10px 14px;
+            box-shadow: 
+                0 10px 28px rgba(0, 0, 0, 0.55),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            width: 100%;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .campaign-tag {
+            display: inline-block;
+            font-size: 7.5px;
+            font-weight: 800;
+            color: #ff1a1a;
+            background: rgba(255, 26, 26, 0.18);
+            padding: 2px 6px;
+            border-radius: 99px;
+            margin-bottom: 3px;
+            border: 1px solid rgba(255, 26, 26, 0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .intro-card p {
+            font-size: 0.7rem;
+            color: #ffffff;
+            line-height: 1.3;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            width: 100%;
+        }
+
+        .field-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+        }
+
+        /* Bold Glass Input & Dropdown Boxes (Clear view, subtle glass shine) */
+        .text-input, .custom-select-trigger {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.36);
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(12, 12, 12, 0.42) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 
+                0 6px 18px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22);
+            outline: none;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+
+        .custom-select-trigger.placeholder {
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 500;
+        }
+
+        /* Changed Arrow Color to White */
+        .custom-select-trigger::after {
+            content: "";
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid #ffffff; 
+        }
+
+        .text-input::placeholder {
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 500;
+        }
+
+        .text-input:focus, .custom-select-trigger:hover {
+            border-color: rgba(255, 26, 26, 0.75);
+            border-top-color: rgba(255, 100, 100, 0.85);
+            box-shadow: 
+                0 6px 20px rgba(255, 26, 26, 0.22),
+                inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(18, 18, 18, 0.58) 100%);
+        }
+
+        .row-2-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* Custom Dark Glass Dropdown Modal Picker */
+        .picker-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+
+        .picker-modal.active {
+            display: flex;
+        }
+
+        .picker-content {
+            width: 100%;
+            max-width: 320px;
+            max-height: 75vh;
+            background: linear-gradient(145deg, rgba(30, 30, 30, 0.78) 0%, rgba(12, 12, 12, 0.88) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.38);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 
+                0 20px 45px rgba(0, 0, 0, 0.85),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .picker-header {
+            padding: 11px 14px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .picker-close {
+            background: none;
+            border: none;
+            color: #ff1a1a;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .picker-list {
+            overflow-y: auto;
+            padding: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: #ff1a1a rgba(0,0,0,0.2);
+        }
+
+        .picker-item {
+            padding: 9px 12px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #e8e8e8;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .picker-item:hover, .picker-item.selected {
+            background: rgba(255, 26, 26, 0.22);
+            border: 1px solid rgba(255, 26, 26, 0.35);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Footer Action Container */
+        .footer-bar {
+            width: 100%;
+            padding: 10px 20px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #000000;
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 11px;
+            text-decoration: none;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            
+            transform-style: preserve-3d;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 10px 25px rgba(255, 255, 255, 0.15),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.01);
+            box-shadow: 
+                0 8px 15px rgba(0, 0, 0, 0.4),
+                0 20px 35px rgba(255, 255, 255, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:disabled {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            color: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            max-width: 400px;
+            height: 35px;
+            border: 1.5px solid rgba(255, 255, 255, 0.22);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.35);
+            border-radius: 9px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(15, 15, 15, 0.45) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+            color: #e5e5e5;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            color: #ffffff;
+            border-color: rgba(255, 26, 26, 0.75);
+            background: rgba(255, 26, 26, 0.18);
+        }
+
+        /* Glass Modal Styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 310px;
+            background: linear-gradient(145deg, rgba(30, 30, 30, 0.78) 0%, rgba(14, 14, 14, 0.88) 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            border-top: 1.5px solid rgba(255, 255, 255, 0.38);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 
+                0 20px 45px rgba(0, 0, 0, 0.85),
+                inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        }
+
+        .modal-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .modal-desc {
+            font-size: 0.72rem;
+            color: #d8d8d8;
+            line-height: 1.3;
+        }
+
+        .btn-modal-solid {
+            width: 100%;
+            height: 35px;
+            border: none;
+            background: #ffffff;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #000000;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+        }
+
+        .btn-modal-solid:disabled {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.4);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Footer text */
+        footer {
+            text-align: center;
+            padding: 6px;
+            font-size: 0.62rem;
+            color: #999;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Layer -->
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <!-- Header -->
+    <header>
+        <a href="car3.html" class="logo">BYD <span>LOTTER</span></a>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        <div class="page-title">
+            <h1>Participant <span>Profile</span></h1>
+            <p>Enter your details once to create your raffle account</p>
+        </div>
+
+        <section class="intro-card">
+            <span class="campaign-tag">        </span>
+            <p>Please fill in your correct information to secure your participation. Your data remains safe and confidential.</p>
+        </section>
+
+        <section class="form-section">
+            <label class="field-label" for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" class="text-input" placeholder="e.g. Abebe Kebede">
+        </section>
+
+        <section class="form-section">
+            <label class="field-label" for="regPhone">Phone Number</label>
+            <input type="tel" id="regPhone" class="text-input" placeholder="e.g. 0911223344">
+        </section>
+
+        <div class="row-2-col">
+            <section class="form-section">
+                <label class="field-label">Age</label>
+                <div id="ageTrigger" class="custom-select-trigger placeholder">Select Age</div>
+                <input type="hidden" id="regAge" value="">
+            </section>
+
+            <section class="form-section">
+                <label class="field-label">Sex</label>
+                <div id="sexTrigger" class="custom-select-trigger placeholder">Select Sex</div>
+                <input type="hidden" id="regSex" value="">
+            </section>
+        </div>
+
+        <section class="form-section">
+            <label class="field-label" for="regCity">City</label>
+            <input type="text" id="regCity" class="text-input" placeholder="e.g. Addis Ababa">
+        </section>
+    </main>
+
+    <!-- Age Picker Modal -->
+    <div class="picker-modal" id="ageModal">
+        <div class="picker-content">
+            <div class="picker-header">
+                <span>Select Age</span>
+                <button class="picker-close" id="closeAgeModal">&times;</button>
+            </div>
+            <div class="picker-list" id="ageList"></div>
+        </div>
+    </div>
+
+    <!-- Sex Picker Modal -->
+    <div class="picker-modal" id="sexModal">
+        <div class="picker-content">
+            <div class="picker-header">
+                <span>Select Sex</span>
+                <button class="picker-close" id="closeSexModal">&times;</button>
+            </div>
+            <div class="picker-list">
+                <div class="picker-item" data-value="Male">Male</div>
+                <div class="picker-item" data-value="Female">Female</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Action Bar -->
+    <div class="footer-bar">
+        <button class="btn-primary" id="saveProfileBtn" disabled>Save & Continue →</button>
+        <button class="btn-secondary" id="alreadyRegisteredBtn">Already Registered? Enter Phone</button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        &copy; 2026 BYD Lotter App. All rights reserved.
+    </footer>
+
+    <!-- Error/Notice Modal -->
+    <div class="modal-backdrop" id="errorModal">
+        <div class="modal-box">
+            <h3 class="modal-title" id="modalTitleText">Notice</h3>
+            <p class="modal-desc" id="errorMessageText">Please fill in all fields correctly.</p>
+            <button class="btn-modal-solid" id="closeErrorModalBtn">OK</button>
+        </div>
+    </div>
+
+    <!-- Login by Phone Modal -->
+    <div class="modal-backdrop" id="loginModal">
+        <div class="modal-box">
+            <h3 class="modal-title">Already Registered</h3>
+            <p class="modal-desc">Enter your registered phone number to sign in.</p>
+            <div class="form-section">
+                <input type="tel" id="loginPhoneInput" class="text-input" placeholder="e.g. 0911223344">
+            </div>
+            <button class="btn-modal-solid" id="submitLoginBtn" disabled>Continue →</button>
+            <button class="btn-secondary" id="cancelLoginBtn">Cancel</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // Populate Age Picker List (18 to 100)
+        const ageListEl = document.getElementById('ageList');
+        for (let age = 18; age <= 100; age++) {
+            const item = document.createElement('div');
+            item.className = 'picker-item';
+            item.dataset.value = age;
+            item.textContent = `${age} Years`;
+            item.addEventListener('click', () => {
+                document.getElementById('regAge').value = age;
+                const trigger = document.getElementById('ageTrigger');
+                trigger.textContent = `${age} Years`;
+                trigger.classList.remove('placeholder');
+                document.getElementById('ageModal').classList.remove('active');
+                validateForm();
+            });
+            ageListEl.appendChild(item);
+        }
+
+        // Sex Picker Logic
+        document.querySelectorAll('#sexModal .picker-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const val = item.dataset.value;
+                document.getElementById('regSex').value = val;
+                const trigger = document.getElementById('sexTrigger');
+                trigger.textContent = val;
+                trigger.classList.remove('placeholder');
+                document.getElementById('sexModal').classList.remove('active');
+                validateForm();
+            });
+        });
+
+        // Trigger Modals
+        document.getElementById('ageTrigger').addEventListener('click', () => {
+            document.getElementById('ageModal').classList.add('active');
+        });
+        document.getElementById('closeAgeModal').addEventListener('click', () => {
+            document.getElementById('ageModal').classList.remove('active');
+        });
+
+        document.getElementById('sexTrigger').addEventListener('click', () => {
+            document.getElementById('sexModal').classList.add('active');
+        });
+        document.getElementById('closeSexModal').addEventListener('click', () => {
+            document.getElementById('sexModal').classList.remove('active');
+        });
+
+        // Firebase Initialization
+        const firebaseConfig = {
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        function normalizePhoneNumber(phoneStr) {
+            let digits = (phoneStr || '').replace(/\D/g, '');
+            if (digits.startsWith('0') && digits.length === 10) {
+                digits = '251' + digits.substring(1);
+            } else if (digits.length === 9 && (digits.startsWith('9') || digits.startsWith('7'))) {
+                digits = '251' + digits;
+            }
+            return digits;
+        }
+
+        function showError(msg, title = "Notice") {
+            document.getElementById('modalTitleText').innerText = title;
+            document.getElementById('errorMessageText').innerText = msg;
+            document.getElementById('errorModal').classList.add('active');
+        }
+
+        document.getElementById('closeErrorModalBtn').addEventListener('click', () => {
+            document.getElementById('errorModal').classList.remove('active');
+        });
+
+        // Auto-redirect if user already has an active saved profile
+        document.addEventListener('DOMContentLoaded', async () => {
+            const savedProfileRaw = localStorage.getItem('byd_user_profile');
+            if (savedProfileRaw) {
+                try {
+                    const parsed = JSON.parse(savedProfileRaw);
+                    if (parsed && parsed.cardSequence && parsed.fullName && parsed.city) {
+                        window.location.href = "car3.html";
+                        return;
+                    }
+                } catch (e) {
+                    localStorage.removeItem('byd_user_profile');
+                }
+            }
+        });
+
+        // Form Validation
+        const nameEl = document.getElementById('regFullName');
+        const phoneEl = document.getElementById('regPhone');
+        const ageValEl = document.getElementById('regAge');
+        const sexValEl = document.getElementById('regSex');
+        const cityEl = document.getElementById('regCity');
+        const saveBtn = document.getElementById('saveProfileBtn');
+
+        function validateForm() {
+            const nameValid = nameEl.value.trim().length >= 2;
+            const phoneDigits = normalizePhoneNumber(phoneEl.value);
+            const phoneValid = phoneDigits.length >= 9;
+            const ageVal = parseInt(ageValEl.value, 10);
+            const ageValid = !isNaN(ageVal) && ageVal >= 18 && ageVal <= 100;
+            const sexValid = sexValEl.value !== "";
+            const cityValid = cityEl.value.trim().length >= 2;
+
+            saveBtn.disabled = !(nameValid && phoneValid && ageValid && sexValid && cityValid);
+        }
+
+        [nameEl, phoneEl, cityEl].forEach(el => {
+            el.addEventListener('input', validateForm);
+        });
+
+        // Save Profile to Firebase & Local Session
+        saveBtn.addEventListener('click', async () => {
+            const fullName = nameEl.value.trim();
+            const rawPhone = phoneEl.value.trim();
+            const normalizedPhone = normalizePhoneNumber(rawPhone);
+            const age = parseInt(ageValEl.value, 10);
+            const sex = sexValEl.value;
+            const city = cityEl.value.trim();
+
+            if (isNaN(age) || age < 18 || age > 100) {
+                showError("Please select a valid age between 18 and 100.");
+                return;
+            }
+
+            saveBtn.disabled = true;
+            saveBtn.innerText = "Saving Account...";
+
+            try {
+                const userRef = ref(db, `users/${normalizedPhone}`);
+                const snapshot = await get(userRef);
+
+                const existingData = snapshot.exists() ? snapshot.val() : {};
+
+                const profilePayload = {
+                    fullName: fullName,
+                    phone: rawPhone,
+                    cardSequence: normalizedPhone,
+                    age: age,
+                    sex: sex,
+                    city: city,
+                    country: existingData.country || "Ethiopia",
+                    updatedAt: new Date().toISOString()
+                };
+
+                await update(userRef, profilePayload);
+
+                localStorage.setItem('byd_user_profile', JSON.stringify(profilePayload));
+                localStorage.setItem('auth_session_phone', rawPhone);
+                sessionStorage.setItem('auth_session_phone', rawPhone);
+
+                window.location.href = "car3.html";
+            } catch (err) {
+                console.error("Account Save Error:", err);
+                showError("Failed to save account. Check your connection and try again.");
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Save & Continue →";
+            }
+        });
+
+        // Already Registered Modal Handlers
+        const alreadyRegisteredBtn = document.getElementById('alreadyRegisteredBtn');
+        const loginModal = document.getElementById('loginModal');
+        const cancelLoginBtn = document.getElementById('cancelLoginBtn');
+        const loginPhoneInput = document.getElementById('loginPhoneInput');
+        const submitLoginBtn = document.getElementById('submitLoginBtn');
+
+        alreadyRegisteredBtn.addEventListener('click', () => {
+            loginPhoneInput.value = '';
+            submitLoginBtn.disabled = true;
+            loginModal.classList.add('active');
+            loginPhoneInput.focus();
+        });
+
+        cancelLoginBtn.addEventListener('click', () => {
+            loginModal.classList.remove('active');
+        });
+
+        loginPhoneInput.addEventListener('input', () => {
+            const digits = normalizePhoneNumber(loginPhoneInput.value);
+            submitLoginBtn.disabled = digits.length < 9;
+        });
+
+        submitLoginBtn.addEventListener('click', async () => {
+            const rawPhone = loginPhoneInput.value.trim();
+            const normalizedPhone = normalizePhoneNumber(rawPhone);
+
+            if (normalizedPhone.length < 9) {
+                showError("Please enter a valid phone number.");
+                return;
+            }
+
+            submitLoginBtn.disabled = true;
+            submitLoginBtn.innerText = "Checking...";
+
+            try {
+                const userRef = ref(db, `users/${normalizedPhone}`);
+                const snapshot = await get(userRef);
+
+                if (!snapshot.exists()) {
+                    showError("No account found with this phone number. Please register first.", "Account Not Found");
+                    submitLoginBtn.disabled = false;
+                    submitLoginBtn.innerText = "Continue →";
+                    return;
+                }
+
+                const userData = snapshot.val();
+                
+                const profilePayload = {
+                    fullName: userData.fullName || "User",
+                    phone: userData.phone || rawPhone,
+                    cardSequence: normalizedPhone,
+                    age: userData.age || 18,
+                    sex: userData.sex || "Male",
+                    city: userData.city || "Addis Ababa",
+                    country: userData.country || "Ethiopia",
+                    updatedAt: userData.updatedAt || new Date().toISOString()
+                };
+
+                localStorage.setItem('byd_user_profile', JSON.stringify(profilePayload));
+                localStorage.setItem('auth_session_phone', rawPhone);
+                sessionStorage.setItem('auth_session_phone', rawPhone);
+
+                window.location.href = "car3.html";
+            } catch (err) {
+                console.error("Login Error:", err);
+                showError("Failed to sign in. Check your connection and try again.");
+                submitLoginBtn.disabled = false;
+                submitLoginBtn.innerText = "Continue →";
+            }
+        });
+    </script>
+</body>
+</html>

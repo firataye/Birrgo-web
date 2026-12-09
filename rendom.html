@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BYD Song Plus Raffle - Direct Save Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #050505;
+            --bg-shell: rgba(18, 18, 18, 0.92);
+            --bg-card: rgba(28, 28, 32, 0.85);
+            --bg-subtle: rgba(40, 40, 45, 0.8);
+            --bg-nav: rgba(15, 15, 18, 0.95);
+            --border: rgba(255, 255, 255, 0.12);
+            --border-focus: #ff1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-tertiary: #6b7280;
+            --brand: #ff1a1a;
+            --brand-hover: #e01414;
+            --brand-soft: rgba(255, 26, 26, 0.15);
+            --emerald: #059669;
+            --emerald-soft: rgba(5, 150, 105, 0.15);
+            --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.15);
+            --radius-xl: 20px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .hero-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('b.png') no-repeat center center/cover;
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.4) 0%, rgba(5,5,5,0.85) 100%);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            z-index: -1;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 460px;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--bg-shell);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+            background: var(--bg-nav);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .nav-title span {
+            color: var(--brand);
+        }
+
+        .main-body {
+            padding: 14px 18px calc(116px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .main-body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .account-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-left: 3.5px solid var(--brand);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .account-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .account-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .account-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .btn-random-user {
+            padding: 7px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+
+        .btn-random-user:hover {
+            background: rgba(255, 26, 26, 0.25);
+        }
+
+        .campaign-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            flex-shrink: 0;
+        }
+
+        .campaign-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .campaign-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--brand);
+            background: var(--brand-soft);
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .campaign-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .ticket-cost span {
+            display: block;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .ticket-cost strong {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--emerald);
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .metric-item span {
+            display: block;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .metric-item strong {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 5px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--brand);
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .quota-pill {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .number-picker-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .number-input {
+            flex: 1;
+            height: 48px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+            background: var(--bg-subtle);
+            outline: none;
+        }
+
+        .number-input:focus {
+            border-color: var(--brand);
+        }
+
+        .btn-random {
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-subtle);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .availability-status {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 7px 10px;
+            border-radius: var(--radius-md);
+            align-items: center;
+            gap: 6px;
+        }
+
+        .availability-status.available {
+            display: flex;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .availability-status.taken {
+            display: flex;
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .footer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: var(--bg-nav);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 30;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--brand);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 26, 26, 0.3);
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--brand-hover);
+        }
+
+        .btn-primary:disabled {
+            background: var(--border);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 350px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .modal-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--bg-subtle);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .preview-label {
+            color: var(--text-secondary);
+        }
+
+        .preview-val {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-modal-decline {
+            height: 42px;
+            border: 1px solid var(--border);
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-modal-accept {
+            height: 42px;
+            border: none;
+            background: var(--emerald);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Success Alert Banner */
+        .toast-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-150%);
+            background: var(--emerald);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius-lg);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 999;
+        }
+        .toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-background"></div>
+    <div class="hero-overlay"></div>
+
+    <div id="successToast" class="toast-banner">Ticket successfully saved to database!</div>
+
+    <div class="app-shell">
+        <header class="top-nav">
+            <span class="nav-title">BYD <span>LOTTERY</span></span>
+            <button type="button" class="btn-random-user" id="shuffleUserBtn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line></svg>
+                Shuffle User
+            </button>
+        </header>
+
+        <main class="main-body">
+            <section class="account-card">
+                <div class="account-info">
+                    <span class="account-name" id="profileDisplayName">Generating profile...</span>
+                    <span class="account-meta" id="profileDisplayMeta">—</span>
+                </div>
+            </section>
+
+            <section class="campaign-card">
+                <div class="campaign-top">
+                    <div>
+                        <span class="campaign-tag">Raffle Active</span>
+                        <h1 class="campaign-title">BYD Song Plus EV</h1>
+                    </div>
+                    <div class="ticket-cost">
+                        <span>Price</span>
+                        <strong id="displayTicketPrice">0 Br</strong>
+                    </div>
+                </div>
+
+                <div class="metrics-row">
+                    <div class="metric-item">
+                        <span>Allocated</span>
+                        <strong id="statSold">0</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>Available</span>
+                        <strong id="statRemaining">6000</strong>
+                    </div>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill" id="poolProgressBar"></div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="label-row">
+                    <label class="field-label" for="ticketNumberInput">Select Position (1 – 6000)</label>
+                    <span class="quota-pill" id="dailyQuotaBadge">Today: 0/5</span>
+                </div>
+                <div class="number-picker-box">
+                    <input type="number" id="ticketNumberInput" class="number-input" placeholder="1" min="1" max="6000">
+                    <button type="button" class="btn-random" id="luckyPickBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>
+                        Random
+                    </button>
+                </div>
+                <div id="feedbackBadge" class="availability-status"></div>
+            </section>
+        </main>
+
+        <footer class="footer-bar">
+            <button class="btn-primary" id="confirmPurchaseBtn" disabled>Reserve Position • 0 Br</button>
+        </footer>
+    </div>
+
+    <!-- Preview Information & Direct Save Modal -->
+    <div class="modal-backdrop" id="previewModal">
+        <div class="modal-box">
+            <h3 class="modal-title">Confirm Ticket Reservation</h3>
+            <p class="modal-desc">Review your details. Clicking Accept will save directly to the database with 0 Br cost.</p>
+            <div class="preview-list">
+                <div class="preview-row"><span class="preview-label">Full Name:</span><span class="preview-val" id="prevName">-</span></div>
+                <div class="preview-row"><span class="preview-label">Phone:</span><span class="preview-val" id="prevPhone">-</span></div>
+                <div class="preview-row"><span class="preview-label">City:</span><span class="preview-val" id="prevCity">-</span></div>
+                <div class="preview-row"><span class="preview-label">Age / Sex:</span><span class="preview-val" id="prevAgeSex">-</span></div>
+                <div class="preview-row"><span class="preview-label">Ticket #:</span><span class="preview-val" id="prevTicket">-</span></div>
+                <div class="preview-row"><span class="preview-label">Price:</span><span class="preview-val" style="color:var(--emerald);">0 Br (Free)</span></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-modal-decline" id="declineSaveBtn">Decline</button>
+                <button class="btn-modal-accept" id="acceptSaveBtn">Accept & Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- Ethiopian Names & City Distribution Dataset (Total 1000 weighted for 6000 pool) ---
+        const firstNames = [
+            "Abebe", "Kebede", "Alemu", "Tadesse", "Bekele", "Tesfaye", "Moges", "Girma", "Getachew", "Dawit",
+            "Mekonnen", "Solomon", "Yohannes", "Ephrem", "Daniel", "Bereket", "Henok", "Samuel", "Natnael", "Meron",
+            "Tigist", "Hirut", "Aster", "Meseret", "Almaz", "Tsehay", "Tinsae", "Marta", "Zenebech", "Emebet",
+            "Kalkidan", "Rahel", "Hanna", "Bethlehem", "Sara", "Lidia", "Fasika", "Selamawit", "Eden", "Blen"
+        ];
+        const lastNames = [
+            "Tadesse", "Kebede", "Alemu", "Bekele", "Tesfaye", "Moges", "Girma", "Getachew", "Dawit", "Mekonnen",
+            "Solomon", "Yohannes", "Ephrem", "Daniel", "Bereket", "Henok", "Samuel", "Haile", "Negash", "Lemma",
+            "Asfaw", "Mulugeta", "Dinku", "Worku", "Tefera", "Kassahun", "Giday", "Berhe", "Gebre", "G/Mariam"
+        ];
+
+        // Distribution: 3000 Addis Ababa, 600 Adama, 600 Hawassa, 600 Mekele, 600 Bahir Dar, 600 Others
+        function getRandomCity() {
+            const rand = Math.random();
+            if (rand < 0.50) return "Addis Ababa";
+            if (rand < 0.60) return "Adama";
+            if (rand < 0.70) return "Hawassa";
+            if (rand < 0.80) return "Mekele";
+            if (rand < 0.90) return "Bahir Dar";
+            return "Dire Dawa";
+        }
+
+        let currentUser = {};
+        let globallyTakenTickets = {};
+        let totalPoolCount = 6000;
+        let ticketPrice = 0;
+        let selectedTicketNum = null;
+
+        function generateRandomEthiopianUser() {
+            const fName = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const lName = lastNames[Math.floor(Math.random() * lastNames.length)];
+            const phonePrefixes = ["09", "07"];
+            const prefix = phonePrefixes[Math.floor(Math.random() * phonePrefixes.length)];
+            let phoneDigits = prefix;
+            for (let i = 0; i < 8; i++) {
+                phoneDigits += Math.floor(Math.random() * 10);
+            }
+            const normalizedPhone = '251' + phoneDigits.substring(1);
+
+            currentUser = {
+                fullName: `${fName} ${lName}`,
+                phone: phoneDigits,
+                cardSequence: normalizedPhone,
+                age: Math.floor(Math.random() * 45) + 18,
+                sex: Math.random() > 0.5 ? "Male" : "Female",
+                city: getRandomCity()
+            };
+
+            document.getElementById('profileDisplayName').innerText = currentUser.fullName;
+            document.getElementById('profileDisplayMeta').innerText = `${currentUser.phone} • ${currentUser.city} • ${currentUser.sex}, ${currentUser.age} yrs`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateRandomEthiopianUser();
+            attachListeners();
+            fetchTickets();
+        });
+
+        document.getElementById('shuffleUserBtn').addEventListener('click', generateRandomEthiopianUser);
+
+        function fetchTickets() {
+            onValue(ref(db, 'new_byd/tickets'), (snapshot) => {
+                globallyTakenTickets = snapshot.val() || {};
+                let takenCount = Object.keys(globallyTakenTickets).length;
+                document.getElementById('statSold').innerText = takenCount;
+                document.getElementById('statRemaining').innerText = totalPoolCount - takenCount;
+                document.getElementById('poolProgressBar').style.width = `${(takenCount / totalPoolCount) * 100}%`;
+                validateInput();
+            });
+        }
+
+        function attachListeners() {
+            const input = document.getElementById('ticketNumberInput');
+            input.addEventListener('input', validateInput);
+
+            document.getElementById('luckyPickBtn').addEventListener('click', () => {
+                const takenSet = new Set(Object.values(globallyTakenTickets).map(e => parseInt(e.ticketNum)));
+                if (takenSet.size >= totalPoolCount) {
+                    alert("All 6000 positions are taken.");
+                    return;
+                }
+                let rand;
+                do {
+                    rand = Math.floor(Math.random() * totalPoolCount) + 1;
+                } while (takenSet.has(rand));
+                input.value = rand;
+                validateInput();
+            });
+
+            document.getElementById('confirmPurchaseBtn').addEventListener('click', () => {
+                selectedTicketNum = parseInt(input.value);
+                if (isNaN(selectedTicketNum)) return;
+
+                // Populate Preview Modal
+                document.getElementById('prevName').innerText = currentUser.fullName;
+                document.getElementById('prevPhone').innerText = currentUser.phone;
+                document.getElementById('prevCity').innerText = currentUser.city;
+                document.getElementById('prevAgeSex').innerText = `${currentUser.age} yrs, ${currentUser.sex}`;
+                document.getElementById('prevTicket').innerText = `#${selectedTicketNum}`;
+
+                document.getElementById('previewModal').classList.add('active');
+            });
+
+            document.getElementById('declineSaveBtn').addEventListener('click', () => {
+                document.getElementById('previewModal').classList.remove('active');
+            });
+
+            document.getElementById('acceptSaveBtn').addEventListener('click', async () => {
+                document.getElementById('previewModal').classList.remove('active');
+                await saveDirectlyToFirebase();
+            });
+        }
+
+        function validateInput() {
+            const input = document.getElementById('ticketNumberInput');
+            const feedback = document.getElementById('feedbackBadge');
+            const submitBtn = document.getElementById('confirmPurchaseBtn');
+            const val = parseInt(input.value);
+
+            if (!input.value || isNaN(val) || val < 1 || val > totalPoolCount) {
+                feedback.className = "availability-status taken";
+                feedback.innerText = "Enter range 1 - 6000";
+                submitBtn.disabled = true;
+                return;
+            }
+
+            let isTaken = false;
+            Object.values(globallyTakenTickets).forEach(entry => {
+                if (parseInt(entry.ticketNum) === val) isTaken = true;
+            });
+
+            if (isTaken) {
+                feedback.className = "availability-status taken";
+                feedback.innerText = `#${val} is already taken`;
+                submitBtn.disabled = true;
+            } else {
+                feedback.className = "availability-status available";
+                feedback.innerText = `#${val} is available!`;
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function saveDirectlyToFirebase() {
+            const orderRef = 'BYD-FREE-' + Math.floor(100000 + Math.random() * 900000);
+            const ticketKey = 't_' + Date.now();
+            const txKey = 'tx_' + Date.now();
+
+            const ticketData = {
+                cardSequence: currentUser.cardSequence,
+                phone: currentUser.phone,
+                fullName: currentUser.fullName,
+                age: currentUser.age,
+                sex: currentUser.sex,
+                ticketNum: selectedTicketNum,
+                location: currentUser.city,
+                timestamp: new Date().toLocaleString(),
+                status: 'approved',
+                orderRef: orderRef,
+                paymentMethod: 'free'
+            };
+
+            const txData = {
+                title: `🎟️ BYD Free Raffle Ticket #${selectedTicketNum}`,
+                amount: 0,
+                type: 'ticket',
+                status: 'approved',
+                campaign: 'BYD Song Plus',
+                fullName: currentUser.fullName,
+                ticketNum: selectedTicketNum,
+                location: currentUser.city,
+                orderRef: orderRef,
+                timestamp: new Date().toLocaleString()
+            };
+
+            try {
+                // Save to tickets and user transactions without redirection
+                await set(ref(db, `new_byd/tickets/${ticketKey}`), ticketData);
+                await set(ref(db, `users/${currentUser.cardSequence}/transactions/${txKey}`), txData);
+
+                // Show success toast
+                const toast = document.getElementById('successToast');
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 4000);
+
+                // Reset input and generate a fresh user for the next entry
+                document.getElementById('ticketNumberInput').value = '';
+                generateRandomEthiopianUser();
+                validateInput();
+            } catch (err) {
+                console.error("Firebase Save Error:", err);
+                alert("Failed to save reservation. Please check your connection.");
+            }
+        }
+    </script>
+</body>
+</html>

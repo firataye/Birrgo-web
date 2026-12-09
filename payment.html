@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BYD Admin — Management Gateway</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-red: #e11d48;
+            --accent-emerald: #059669;
+            --accent-amber: #d97706;
+            --bg-slate: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-slate);
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Navigation Header */
+        .top-nav {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background-color: #ffffff;
+        }
+
+        .brand-logo {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-logo span {
+            color: var(--accent-red);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-header-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+        .btn-header-icon:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+        .btn-header-icon:active {
+            transform: translateY(0);
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            display: flex;
+            background: #ffffff;
+            padding: 0 20px;
+            gap: 8px;
+            border-top: 1px solid #f1f5f9;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+        .tab-btn.active {
+            color: var(--accent-red);
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: var(--accent-red);
+            border-radius: 2px 2px 0 0;
+        }
+
+        /* Content Body */
+        .content-body {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+
+        .scrollable-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Professional Transaction / Ticket Card Style */
+        .mobile-tx-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mobile-tx-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .tx-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .tx-ref {
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .tx-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .tx-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .btn-action-mobile {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.1s ease;
+            text-align: center;
+        }
+        .btn-action-mobile:active {
+            transform: scale(0.97);
+        }
+
+        /* Badges */
+        .nav-badge {
+            background-color: var(--accent-red);
+            color: white;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 20px;
+            margin-left: 6px;
+            display: inline-block;
+        }
+        .nav-badge.zero {
+            display: none;
+        }
+        .nav-badge.unpaid-badge {
+            background-color: var(--accent-amber);
+        }
+
+        /* Floating Support Chat Button */
+        .floating-chat-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 900;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .floating-chat-btn:hover {
+            background-color: #1e293b;
+            transform: scale(1.05);
+        }
+        .floating-chat-btn:active {
+            transform: scale(0.95);
+        }
+        .floating-chat-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background-color: var(--accent-red);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+        }
+
+        /* Chat Modal Overlay */
+        .chat-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .chat-modal-overlay.active {
+            display: flex;
+        }
+
+        .chat-modal-container {
+            width: 100%;
+            max-width: 440px;
+            height: 82vh;
+            max-height: 640px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: popupScale 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popupScale {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .chat-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Chat UI components mapping */
+        .chat-mobile-wrapper {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: #f8fafc;
+        }
+        .chat-user-selector {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        .chat-list-item {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .chat-list-item:hover {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+        .user-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #fee2e2;
+            color: var(--accent-red);
+            font-weight: 800;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .chat-active-window {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+        .chat-active-window.active {
+            display: flex;
+        }
+        .chat-top-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
+        }
+        .btn-back {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chat-scroller {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .bubble.received {
+            background: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .bubble.sent {
+            background: var(--primary-color);
+            color: #ffffff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-footer {
+            padding: 12px;
+            background: #ffffff;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+        }
+        .form-control {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 13px;
+            outline: none;
+            color: var(--text-main);
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+            background: #ffffff;
+        }
+        .btn-primary-custom {
+            background: var(--primary-color);
+            color: #ffffff;
+            border: none;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .chat-user-selector.hidden {
+            display: none;
+        }
+
+        /* Receipt Slip Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            z-index: 1100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-body {
+            background: #ffffff;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+        .modal-body img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #f1f5f9;
+        }
+
+        /* Toast Notifications */
+        .custom-toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 14px 22px;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-top: 4px solid var(--accent-emerald);
+        }
+        .custom-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-nav">
+        <div class="brand-header">
+            <!-- Back button omitted intentionally -->
+            <div></div>
+            
+            <div class="brand-logo">BYD <span>Admin Gateway</span></div>
+
+            <div class="header-actions">
+                <button class="btn-header-icon" onclick="toggleChatOverlay()" title="BYD Support Center">
+                    💬
+                    <span id="header-chat-badge" class="nav-badge zero" style="position: absolute; top: -4px; right: -4px;">0</span>
+                </button>
+                <button class="btn-header-icon" onclick="window.location.href='bydalert.html'" title="System Alerts">
+                    🔔
+                </button>
+            </div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('pane-unpaid', this)">
+                Unpaid Orders <span id="tab-badge-unpaid" class="nav-badge zero unpaid-badge">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('pane-deposits', this)">
+                Pending Reviews <span id="tab-badge-pending" class="nav-badge zero">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('pane-history', this)">History</button>
+        </div>
+    </header>
+
+    <div class="content-body">
+        <!-- Tab Panel 1: Unpaid Orders -->
+        <div id="pane-unpaid" class="tab-panel active">
+            <div class="scrollable-content" id="unpaid-cards-container"></div>
+        </div>
+
+        <!-- Tab Panel 2: Pending Reviews -->
+        <div id="pane-deposits" class="tab-panel">
+            <div class="scrollable-content" id="tx-cards-container"></div>
+        </div>
+
+        <!-- Tab Panel 3: History -->
+        <div id="pane-history" class="tab-panel">
+            <div class="scrollable-content" id="history-cards-container"></div>
+        </div>
+    </div>
+
+    <!-- FLOATING CHAT BUTTON -->
+    <button class="floating-chat-btn" onclick="toggleChatOverlay()" title="Open Support Chat">
+        💬
+        <span id="floating-chat-badge" class="floating-chat-badge" style="display: none;">0</span>
+    </button>
+
+    <!-- CHAT MODAL -->
+    <div class="chat-modal-overlay" id="chat-overlay" onclick="closeChatOverlayOnOuterClick(event)">
+        <div class="chat-modal-container" onclick="event.stopPropagation()">
+            <div class="chat-modal-header">
+                <h3 style="font-size: 15px; font-weight: 800; color: var(--text-main);">BYD Client Support</h3>
+                <button class="btn-header-icon" onclick="toggleChatOverlay()" style="width: 32px; height: 32px; font-size: 14px;">✕</button>
+            </div>
+            <div class="chat-mobile-wrapper">
+                <div class="chat-user-selector" id="chat-list-view"></div>
+                <div class="chat-active-window" id="chat-room-view">
+                    <div class="chat-top-header">
+                        <button class="btn-back" onclick="exitChatRoom()">← Back</button>
+                        <div>
+                            <h4 id="active-user-title" style="font-size: 13px; font-weight: 800;">Selected Order</h4>
+                            <p style="font-size: 10px; color: var(--text-muted);">Direct Client Stream</p>
+                        </div>
+                    </div>
+                    <div class="chat-scroller" id="chat-messages-box"></div>
+                    <div class="chat-footer">
+                        <input type="text" id="chat-msg-input" class="form-control" placeholder="Type response..." style="flex-grow: 1;">
+                        <button class="btn-primary-custom" id="send-chat-btn">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECEIPT MODAL -->
+    <div class="modal" id="slipModal" onclick="closeSlip()">
+        <div class="modal-body" onclick="event.stopPropagation()">
+            <h4 style="font-size: 15px; font-weight: 800;">Verification Receipt</h4>
+            <img id="slipImg" src="" alt="Receipt Slip">
+            <button class="btn-primary-custom" style="padding: 12px; background: #f1f5f9; color: var(--text-main);" onclick="closeSlip()">Close Preview</button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="custom-toast" id="system-toast">
+        <span class="toast-icon" id="toast-icon-el">✅</span>
+        <span class="toast-text" id="toast-message">Operation successful!</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // BYD Dedicated Database Connection
+        const firebaseConfig = {
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com",
+            projectId: "byd-87f69"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let activeOrderId = '';
+
+        window.toggleChatOverlay = function() {
+            const overlay = document.getElementById('chat-overlay');
+            overlay.classList.toggle('active');
+        };
+
+        window.closeChatOverlayOnOuterClick = function(e) {
+            if (e.target.id === 'chat-overlay') {
+                window.toggleChatOverlay();
+            }
+        };
+
+        window.showToast = function(message, type = 'success') {
+            const toast = document.getElementById('system-toast');
+            const textEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon-el');
+            
+            textEl.innerText = message;
+            if (type === 'success') {
+                toast.style.borderTop = "4px solid var(--accent-emerald)";
+                iconEl.innerText = '✅';
+            } else if (type === 'error') {
+                toast.style.borderTop = "4px solid var(--accent-red)";
+                iconEl.innerText = '❌';
+            } else {
+                toast.style.borderTop = "4px solid var(--accent-amber)";
+                iconEl.innerText = '🔔';
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        };
+
+        window.switchTab = function(tabId, button) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            button.classList.add('active');
+        };
+
+        window.exitChatRoom = function() {
+            activeOrderId = '';
+            document.getElementById('chat-room-view').classList.remove('active');
+            document.getElementById('chat-list-view').classList.remove('hidden');
+        };
+
+        window.closeSlip = function() {
+            document.getElementById('slipModal').style.display = 'none';
+        };
+
+        window.viewSlip = function(receiptUrl, fallbackRef) {
+            const imgEl = document.getElementById('slipImg');
+            imgEl.src = receiptUrl || `https://placehold.co/400x600/f1f5f9/0f172a?text=${fallbackRef}+Receipt`;
+            document.getElementById('slipModal').style.display = 'flex';
+        };
+
+        function sendEmailNotification(subjectText, txDetails = {}) {
+            get(ref(db, 'new_byd_settings/email_config')).then((snapshot) => {
+                const config = snapshot.val();
+                if (!config) return;
+
+                const targetEmail = config.alert_email_target;
+                const publicKey = config.emailjs_public_key;
+                const serviceId = config.emailjs_service_id;
+                const templateId = config.emailjs_template_id;
+
+                const emailjsInstance = window.emailjs;
+
+                if (emailjsInstance && publicKey && serviceId && templateId && targetEmail) {
+                    emailjsInstance.init({ publicKey: publicKey });
+                    const templateParams = {
+                        name: txDetails.name || txDetails.userId || 'BYD Client',
+                        email: txDetails.email || txDetails.userId || 'N/A',
+                        amount: txDetails.amount || '1000',
+                        subject: `⚠️ [BYD Gateway Alert] ${subjectText}`, 
+                        method: txDetails.method || 'Direct Bank Transfer',
+                        ref: txDetails.ref || 'N/A',
+                        status: txDetails.status || 'Pending',
+                        reason: txDetails.reason || 'None given'
+                    };
+                    emailjsInstance.send(serviceId, templateId, templateParams);
+                }
+            });
+        }
+
+        function listenToBYDNodes() {
+            const container = document.getElementById('tx-cards-container'); 
+            const unpaidContainer = document.getElementById('unpaid-cards-container'); 
+            const historyContainer = document.getElementById('history-cards-container'); 
+            
+            const topMenuPendingBadge = document.getElementById('tab-badge-pending');
+            const topMenuUnpaidBadge = document.getElementById('tab-badge-unpaid');
+
+            onValue(ref(db, 'new_byd/tickets'), (ticketsSnap) => {
+                const ticketsData = ticketsSnap.val() || {};
+                
+                get(ref(db, 'new_byd/deposits')).then((depositsSnap) => {
+                    const depositsData = depositsSnap.val() || {};
+
+                    let pendingCount = 0;
+                    let unpaidCount = 0;
+                    
+                    container.innerHTML = '';
+                    unpaidContainer.innerHTML = '';
+                    historyContainer.innerHTML = '';
+
+                    let totalUnpaidRendered = 0;
+                    let totalPendingRendered = 0;
+                    let totalHistoryRendered = 0;
+
+                    const ticketKeys = Object.keys(ticketsData).reverse();
+
+                    ticketKeys.forEach((ticketKey) => {
+                        const ticket = ticketsData[ticketKey];
+                        if (!ticket) return;
+
+                        const depKey = ticket.depositRef;
+                        const dep = depKey ? depositsData[depKey] : null;
+
+                        const rawStatus = (ticket.status || 'unpaid').toLowerCase();
+
+                        if (rawStatus === 'unpaid') unpaidCount++;
+                        if (rawStatus === 'pending' || rawStatus === 'pending approval') pendingCount++;
+
+                        const card = document.createElement('div');
+                        card.className = 'mobile-tx-card';
+                        card.id = `card-${ticketKey}`;
+                        
+                        const isUnpaidCard = rawStatus === 'unpaid';
+                        const isPendingCard = rawStatus === 'pending' || rawStatus === 'pending approval';
+                        
+                        let badgeStyle = '';
+                        if (isPendingCard) {
+                            badgeStyle = 'background:#fef3c7; color:#d97706;';
+                        } else if (isUnpaidCard) {
+                            badgeStyle = 'background:#fef9c3; color:#a16207;';
+                        } else if (rawStatus === 'approved') {
+                            badgeStyle = 'background:#d1fae5; color:#059669;';
+                        } else if (rawStatus === 'rejected') {
+                            badgeStyle = 'background:#fee2e2; color:#dc2626;';
+                        }
+
+                        let reasonDisplay = ticket.reject_reason ? `<div class="tx-row" style="color:var(--accent-red);"><span style="font-weight:600;">Reason:</span> <span>${ticket.reject_reason}</span></div>` : '';
+
+                        const slipActionHtml = (!dep || !dep.receiptUrl)
+                            ? `<button class="btn-action-mobile" style="background:#f1f5f9; color:#94a3b8; cursor: not-allowed;" disabled>No Receipt</button>`
+                            : `<button class="btn-action-mobile" style="background:#f1f5f9; color:var(--text-main);" id="view-slip-${ticketKey}">View Receipt</button>`;
+
+                        let actionPanelHtml = '';
+                        if (isPendingCard) {
+                            actionPanelHtml = `
+                                <div class="tx-actions">
+                                    ${slipActionHtml}
+                                    <button class="btn-action-mobile" style="background:var(--accent-emerald); color:white;" id="approve-${ticketKey}">Approve</button>
+                                    <button class="btn-action-mobile" style="background:var(--accent-red); color:white;" id="reject-${ticketKey}">Reject</button>
+                                </div>
+                            `;
+                        } else {
+                            actionPanelHtml = `
+                                <div class="tx-actions">
+                                    ${slipActionHtml}
+                                </div>
+                            `;
+                        }
+
+                        card.innerHTML = `
+                            <div class="tx-header">
+                                <span class="tx-ref">Ref: ${dep ? dep.ref : (ticket.orderRef || 'BYD-ORDER')} | Pos #${ticket.ticketNum || '---'}</span>
+                                <span style="font-size:10px; font-weight:800; padding:4px 10px; border-radius:6px; text-transform:uppercase; ${badgeStyle}">${ticket.status || 'Unpaid'}</span>
+                            </div>
+                            <div class="tx-row">
+                                <span style="color:var(--text-muted);">Payment Method:</span>
+                                <span style="font-weight:600;">${dep ? dep.method : 'Awaiting Payment'}</span>
+                            </div>
+                            <div class="tx-row">
+                                <span style="color:var(--text-muted);">Client Name:</span>
+                                <span style="font-weight:600;">${ticket.fullName || 'N/A'}</span>
+                            </div>
+                            <div class="tx-row">
+                                <span style="color:var(--text-muted);">Client Phone:</span>
+                                <span style="font-weight:600;">${ticket.phone || ticket.userId || 'N/A'}</span>
+                            </div>
+                            <div class="tx-row">
+                                <span style="color:var(--text-muted);">Location / City:</span>
+                                <span style="font-weight:600;">${ticket.location || 'N/A'}</span>
+                            </div>
+                            <div class="tx-row">
+                                <span style="color:var(--text-muted);">Ticket Price:</span>
+                                <span style="font-weight:800; color:var(--accent-red);">1,000 Br</span>
+                            </div>
+                            ${dep && dep.txnRef ? `<div class="tx-row"><span style="color:var(--text-muted);">Txn Ref:</span><span style="font-weight:700;">${dep.txnRef}</span></div>` : ''}
+                            ${reasonDisplay}
+                            ${actionPanelHtml}
+                        `;
+
+                        if (isUnpaidCard) {
+                            unpaidContainer.appendChild(card);
+                            totalUnpaidRendered++;
+                        } else if (isPendingCard) {
+                            container.appendChild(card);
+                            totalPendingRendered++;
+                        } else {
+                            historyContainer.appendChild(card);
+                            totalHistoryRendered++;
+                        }
+
+                        if (dep && dep.receiptUrl) {
+                            const viewBtn = document.getElementById(`view-slip-${ticketKey}`);
+                            if (viewBtn) {
+                                viewBtn.onclick = () => window.viewSlip(dep.receiptUrl, dep.ref || ticketKey);
+                            }
+                        }
+                        
+                        if (isPendingCard) {
+                            document.getElementById(`approve-${ticketKey}`).onclick = () => {
+                                updateBYDOrderStatus(ticketKey, depKey, ticket.phone || ticket.userId, 'approved', '');
+                                window.showToast("BYD Ticket Approved Successfully!");
+                            };
+                            document.getElementById(`reject-${ticketKey}`).onclick = () => {
+                                const reason = prompt("Enter reason for rejecting this BYD order:");
+                                if (reason === null) return; 
+                                
+                                updateBYDOrderStatus(ticketKey, depKey, ticket.phone || ticket.userId, 'rejected', reason.trim() || 'Invalid transfer verification details');
+                                window.showToast("BYD Order Rejected", "error");
+                            };
+                        }
+                    });
+
+                    if (totalUnpaidRendered === 0) {
+                        unpaidContainer.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">No unpaid BYD orders found.</p>`;
+                    }
+                    if (totalPendingRendered === 0) {
+                        container.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">No pending deposit reviews.</p>`;
+                    }
+                    if (totalHistoryRendered === 0) {
+                        historyContainer.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">No history records available.</p>`;
+                    }
+
+                    topMenuPendingBadge.innerText = pendingCount;
+                    if (pendingCount > 0) topMenuPendingBadge.classList.remove('zero');
+                    else topMenuPendingBadge.classList.add('zero');
+
+                    topMenuUnpaidBadge.innerText = unpaidCount;
+                    if (unpaidCount > 0) topMenuUnpaidBadge.classList.remove('zero');
+                    else topMenuUnpaidBadge.classList.add('zero');
+                });
+            });
+        }
+
+        async function updateBYDOrderStatus(ticketKey, depositKey, userId, newStatus, reason = '') {
+            const updates = {};
+
+            updates[`/new_byd/tickets/${ticketKey}/status`] = newStatus;
+            updates[`/new_byd/tickets/${ticketKey}/userRead`] = false;
+            if (reason) updates[`/new_byd/tickets/${ticketKey}/reject_reason`] = reason;
+
+            if (depositKey) {
+                updates[`/new_byd/deposits/${depositKey}/status`] = newStatus;
+                updates[`/new_byd/deposits/${depositKey}/userRead`] = false;
+                if (reason) updates[`/new_byd/deposits/${depositKey}/reject_reason`] = reason;
+            }
+
+            if (userId) {
+                const userTxSnap = await get(ref(db, `users/${userId}/transactions`));
+                if (userTxSnap.exists()) {
+                    const userTxs = userTxSnap.val();
+                    Object.keys(userTxs).forEach(txKey => {
+                        if (userTxs[txKey].ticketKey === ticketKey || userTxs[txKey].orderRef === depositKey) {
+                            updates[`/users/${userId}/transactions/${txKey}/status`] = newStatus;
+                            if (reason) updates[`/users/${userId}/transactions/${txKey}/reason`] = reason;
+                        }
+                    });
+                }
+            }
+
+            await update(ref(db), updates);
+
+            sendEmailNotification(`BYD Order Status Updated: ${newStatus.toUpperCase()}`, {
+                name: userId,
+                userId: userId,
+                amount: '1000',
+                status: newStatus,
+                reason: reason || 'N/A'
+            });
+        }
+
+        function listenToChatUsers() {
+            const listContainer = document.getElementById('chat-list-view');
+            const headerChatBadge = document.getElementById('header-chat-badge');
+            const floatingChatBadge = document.getElementById('floating-chat-badge');
+            
+            onValue(ref(db, 'new_byd/tickets'), (snapshot) => {
+                listContainer.innerHTML = '';
+                const bydData = snapshot.val() || {};
+                const orderIds = Object.keys(bydData);
+                let totalUnreadCount = 0;
+                let activeChatsCount = 0;
+
+                orderIds.forEach(orderId => {
+                    const orderObj = bydData[orderId];
+                    if (orderObj && orderObj.messages) {
+                        activeChatsCount++;
+                        const messages = orderObj.messages || {};
+                        let orderUnreadCount = 0;
+
+                        Object.keys(messages).forEach(msgKey => {
+                            const msg = messages[msgKey];
+                            if (msg.sender === 'user' && msg.read !== true) {
+                                orderUnreadCount++;
+                            }
+                        });
+                        totalUnreadCount += orderUnreadCount;
+
+                        const item = document.createElement('div');
+                        item.className = 'chat-list-item';
+                        item.onclick = () => openChatRoom(orderId);
+                        
+                        const unreadBadgeHtml = orderUnreadCount > 0 
+                            ? `<span class="nav-badge" style="margin-left: auto;">${orderUnreadCount}</span>` 
+                            : '';
+
+                        item.innerHTML = `
+                            <div class="user-badge">${orderId.slice(-3).toUpperCase()}</div>
+                            <div style="flex-grow: 1;">
+                                <h4 style="font-size:13px; font-weight:800;">Pos #${orderObj.ticketNum || orderId}</h4>
+                                <p style="font-size:11px; color:var(--text-muted);">${orderUnreadCount > 0 ? '💬 Unread client message' : 'Client: ' + (orderObj.fullName || orderObj.phone || 'Guest')}</p>
+                            </div>
+                            ${unreadBadgeHtml}
+                        `;
+                        listContainer.appendChild(item);
+
+                        if (activeOrderId === orderId && orderUnreadCount > 0) {
+                            clearUnreadMessages(orderId, messages);
+                        }
+                    }
+                });
+
+                if (activeChatsCount === 0) {
+                    listContainer.innerHTML = `<p style="text-align: center; color: var(--text-muted); padding: 40px 0; font-size: 13px;">No active support chats.</p>`;
+                }
+
+                headerChatBadge.innerText = totalUnreadCount;
+                if (totalUnreadCount > 0) headerChatBadge.classList.remove('zero');
+                else headerChatBadge.classList.add('zero');
+
+                if (totalUnreadCount > 0) {
+                    floatingChatBadge.innerText = totalUnreadCount;
+                    floatingChatBadge.style.display = 'block';
+                } else {
+                    floatingChatBadge.style.display = 'none';
+                }
+            });
+        }
+
+        function clearUnreadMessages(orderId, messages) {
+            Object.keys(messages).forEach(msgKey => {
+                const msg = messages[msgKey];
+                if (msg.sender === 'user' && msg.read !== true) {
+                    set(ref(db, `new_byd/tickets/${orderId}/messages/${msgKey}/read`), true);
+                }
+            });
+        }
+
+        function openChatRoom(orderId) {
+            activeOrderId = orderId;
+            document.getElementById('chat-list-view').classList.add('hidden');
+            document.getElementById('chat-room-view').classList.add('active');
+            document.getElementById('active-user-title').innerText = `Ticket Ref: ${orderId}`;
+
+            const chatBox = document.getElementById('chat-messages-box');
+            onValue(ref(db, `new_byd/tickets/${orderId}/messages`), (snapshot) => {
+                chatBox.innerHTML = '';
+                const msgs = snapshot.val() || {};
+                
+                Object.keys(msgs).forEach(msgKey => {
+                    const msg = msgs[msgKey];
+                    const bubble = document.createElement('div');
+                    bubble.className = `bubble ${msg.sender === 'user' ? 'received' : 'sent'}`;
+                    bubble.innerText = msg.text;
+                    chatBox.appendChild(bubble);
+
+                    if (msg.sender === 'user' && msg.read !== true) {
+                        set(ref(db, `new_byd/tickets/${orderId}/messages/${msgKey}/read`), true);
+                    }
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            });
+        }
+
+        function submitAdminMessage() {
+            const input = document.getElementById('chat-msg-input');
+            const val = input.value.trim();
+            if (!val || !activeOrderId) return;
+
+            const newMsgRef = push(ref(db, `new_byd/tickets/${activeOrderId}/messages`));
+            set(newMsgRef, {
+                sender: 'admin',
+                text: val,
+                timestamp: Date.now(),
+                read: true
+            }).then(() => {
+                input.value = '';
+            });
+        }
+
+        document.getElementById('send-chat-btn').onclick = submitAdminMessage;
+        document.getElementById('chat-msg-input').onkeydown = (e) => {
+            if (e.key === 'Enter') submitAdminMessage();
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            listenToBYDNodes();
+            listenToChatUsers();
+        });
+    </script>
+</body>
+</html>

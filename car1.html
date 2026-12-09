@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BYD Song Plus Raffle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #000000;
+            --bg-shell: #0a0a0c;
+            --bg-card: #141418;
+            --bg-subtle: #1e1e24;
+            --bg-nav: rgba(10, 10, 12, 0.92);
+            --border: #272730;
+            --border-focus: #f87171;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-tertiary: #6b7280;
+            --brand: #dc2626;
+            --brand-hover: #b91c1c;
+            --brand-soft: rgba(220, 38, 38, 0.15);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.15);
+            --radius-xl: 20px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f3f4f6;
+            --bg-shell: #ffffff;
+            --bg-card: #f9fafb;
+            --bg-subtle: #f3f4f6;
+            --bg-nav: rgba(255, 255, 255, 0.92);
+            --border: #e5e7eb;
+            --border-focus: #111827;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --brand: #991b1b;
+            --brand-hover: #7f1d1d;
+            --brand-soft: #fef2f2;
+            --emerald: #059669;
+            --emerald-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.2s, color 0.2s;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 460px;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--bg-shell);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+            background: var(--bg-nav);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-title {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--brand);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 99px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-shell);
+        }
+
+        .main-body {
+            padding: 14px 18px calc(116px + env(safe-area-inset-bottom, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .main-body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .campaign-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 14px 16px;
+            flex-shrink: 0;
+        }
+
+        .campaign-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .campaign-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 600;
+            color: var(--brand);
+            background: var(--brand-soft);
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-bottom: 4px;
+        }
+
+        .campaign-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .ticket-cost {
+            text-align: right;
+        }
+
+        .ticket-cost span {
+            display: block;
+            font-size: 10.5px;
+            color: var(--text-secondary);
+        }
+
+        .ticket-cost strong {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metrics-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .metric-item span {
+            display: block;
+            font-size: 10.5px;
+            color: var(--text-secondary);
+            margin-bottom: 1px;
+        }
+
+        .metric-item strong {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 5px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--text-primary);
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .quota-pill {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .text-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 13.5px;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            outline: none;
+        }
+
+        .number-picker-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .number-input {
+            flex: 1;
+            height: 48px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            outline: none;
+        }
+
+        .btn-random {
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .availability-status {
+            display: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: var(--radius-md);
+            align-items: center;
+            gap: 6px;
+        }
+
+        .availability-status.available {
+            display: flex;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+        }
+
+        .availability-status.taken {
+            display: flex;
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .footer-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: var(--bg-nav);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+            z-index: 30;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: var(--radius-md);
+            background: var(--brand);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:disabled {
+            background: var(--border);
+            color: var(--text-tertiary);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary-link {
+            width: 100%;
+            height: 38px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .modal-desc {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-modal-ghost {
+            height: 40px;
+            border: 1px solid var(--border);
+            background: var(--bg-shell);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .btn-modal-solid {
+            height: 40px;
+            border: none;
+            background: var(--text-primary);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--bg-shell);
+            cursor: pointer;
+        }
+
+        .btn-modal-danger {
+            height: 40px;
+            border: none;
+            background: var(--danger);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        .payment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .close-x {
+            border: none;
+            background: none;
+            font-size: 18px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .method-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .method-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            background: var(--bg-shell);
+        }
+
+        .method-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .method-img {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--bg-card);
+        }
+
+        .method-title {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .method-sub {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell">
+        <header class="top-nav">
+            <div class="nav-left">
+                <span class="nav-title">BYD Song Plus Raffle</span>
+            </div>
+            <div class="nav-actions">
+                <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Dark or Light Mode">
+                    <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button class="icon-btn" onclick="window.location.href='bydur.html'" aria-label="My Tickets">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="badge-dot" id="notifCountBadge" style="display:none;">0</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-body">
+            <section class="campaign-card">
+                <div class="campaign-top">
+                    <div>
+                        <span class="campaign-tag">Grand Prize Draw</span>
+                        <h1 class="campaign-title">BYD Song Plus EV</h1>
+                    </div>
+                    <div class="ticket-cost">
+                        <span>Price</span>
+                        <strong id="displayTicketPrice">0 Br</strong>
+                    </div>
+                </div>
+
+                <div class="metrics-row">
+                    <div class="metric-item">
+                        <span>Allocated</span>
+                        <strong id="statSold">0</strong>
+                    </div>
+                    <div class="metric-item">
+                        <span>Available</span>
+                        <strong id="statRemaining">0</strong>
+                    </div>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill" id="poolProgressBar"></div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="label-row">
+                    <label class="field-label" for="userFullName">1. Full Name</label>
+                    <span class="quota-pill" id="dailyQuotaBadge">Today: 0/5</span>
+                </div>
+                <input type="text" id="userFullName" class="text-input" placeholder="e.g. Abebe Kebede">
+            </section>
+
+            <section class="form-section">
+                <div class="label-row">
+                    <label class="field-label" for="userLocation">2. City / Location</label>
+                </div>
+                <input type="text" id="userLocation" class="text-input" placeholder="e.g. Addis Ababa">
+            </section>
+
+            <section class="form-section">
+                <div class="label-row">
+                    <label class="field-label" for="ticketNumberInput" id="ticketRangeLabel">3. Position (0 – 0)</label>
+                </div>
+                <div class="number-picker-box">
+                    <input type="number" id="ticketNumberInput" class="number-input" placeholder="0" min="0" max="0">
+                    <button type="button" class="btn-random" id="luckyPickBtn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                        Random
+                    </button>
+                </div>
+                <div id="feedbackBadge" class="availability-status"></div>
+            </section>
+        </main>
+
+        <footer class="footer-bar">
+            <button class="btn-primary" id="confirmPurchaseBtn" disabled>Reserve Position • 0 Br</button>
+            <a href="Byds.html" class="btn-secondary-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                View Full Number Matrix
+            </a>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-backdrop" id="unpaidOrderModal">
+        <div class="modal-box">
+            <h3 class="modal-title">Pending Reservation</h3>
+            <p class="modal-desc" id="unpaidOrderText">You have an unpaid reservation. Complete or cancel it first.</p>
+            <div class="modal-actions">
+                <button class="btn-modal-ghost" id="cancelUnpaidOrderBtn">Cancel</button>
+                <button class="btn-modal-solid" id="payUnpaidOrderBtn">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="cancelConfirmModal">
+        <div class="modal-box">
+            <h3 class="modal-title">Cancel Reservation?</h3>
+            <p class="modal-desc">This releases your number back to the pool.</p>
+            <div class="modal-actions">
+                <button class="btn-modal-ghost" id="abortCancelBtn">Keep</button>
+                <button class="btn-modal-danger" id="proceedCancelBtn">Yes, Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="paymentMethodModal">
+        <div class="modal-box">
+            <div class="payment-header">
+                <h3 class="modal-title" style="margin:0;">Select Payment</h3>
+                <button class="close-x" id="closePaymentModalBtn">&times;</button>
+            </div>
+            <div class="method-list" id="adminPaymentMethodsList">
+                <p style="font-size:12px; color:var(--text-secondary); text-align:center; padding: 12px;">Loading accounts...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="errorModal">
+        <div class="modal-box">
+            <h3 class="modal-title">Notice</h3>
+            <p class="modal-desc" id="errorMessageText">Please check inputs and try again.</p>
+            <button class="btn-modal-solid" style="width:100%;" id="closeErrorModalBtn">OK</button>
+        </div>
+    </div>
+
+    <!-- Theme & Firebase Logic Engine -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, push, update, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+
+        function applyTheme(theme) {
+            if (theme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+            }
+            localStorage.setItem('byd_theme', theme);
+        }
+
+        const savedTheme = localStorage.getItem('byd_theme') || 'dark';
+        applyTheme(savedTheme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+
+        const firebaseConfig = {
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let activeUserPhone = "";
+        let completeRawCardSequence = ""; 
+        let userCountry = "Ethiopia";
+        let isTicketAvailable = false;
+        let validatedTicketNumber = null;
+        let globallyTakenTicketsMap = {}; 
+        let userDailyTicketCount = 0;
+        let dynamicAdminAccounts = {};
+        let selectedMethodKey = "";
+        let activeUnpaidOrder = null;
+        
+        const maxDailyTicketsLimit = 5;
+        let totalPoolCount = 0;
+        let ticketPrice = 0;
+
+        const paymentImages = {
+            cbe: 'c2.jpg',
+            telebirr: 't1.jpg',
+            boa: 'a1.jpg',
+            cbebirr: 'c1.jpg',
+            mpesa: 'm1.jpg'
+        };
+
+        function normalizePhoneNumber(phoneStr) {
+            if (!phoneStr) return "251900000000";
+            return phoneStr.replace(/\D/g, ''); 
+        }
+
+        function showCustomError(message) {
+            document.getElementById('errorMessageText').innerText = message;
+            document.getElementById('errorModal').classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let rawPhone = sessionStorage.getItem('auth_session_phone') || localStorage.getItem('auth_session_phone');
+            if (!rawPhone) {
+                rawPhone = "251900000000";
+                sessionStorage.setItem('auth_session_phone', rawPhone);
+            }
+            activeUserPhone = rawPhone;
+            completeRawCardSequence = normalizePhoneNumber(activeUserPhone);
+            userCountry = sessionStorage.getItem('auth_session_country') || localStorage.getItem('auth_session_country') || "Ethiopia";
+
+            fetchGlobalSettings();
+            attachRealtimeDatabaseListeners();
+            setupFormEngineListeners();
+            listenToAdminPaymentAccounts();
+
+            document.getElementById('closeErrorModalBtn').addEventListener('click', () => {
+                document.getElementById('errorModal').classList.remove('active');
+            });
+        });
+
+        function fetchGlobalSettings() {
+            const configRef = ref(db, 'new_byd_settings/config');
+            onValue(configRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const cfg = snapshot.val();
+                    totalPoolCount = cfg.totalTickets !== undefined ? (parseInt(cfg.totalTickets) || 0) : 0;
+                    ticketPrice = cfg.ticketPrice !== undefined ? (parseFloat(cfg.ticketPrice) || 0) : 0;
+
+                    document.getElementById('displayTicketPrice').innerText = `${ticketPrice.toLocaleString()} Br`;
+                    document.getElementById('confirmPurchaseBtn').innerText = `Reserve Position • ${ticketPrice.toLocaleString()} Br`;
+                    document.getElementById('ticketRangeLabel').innerText = `3. Position (0 – ${totalPoolCount})`;
+                    document.getElementById('ticketNumberInput').max = totalPoolCount;
+
+                    updatePoolMetrics();
+                    executeLiveTicketStatusCheck();
+                    renderPaymentMethodsList();
+                }
+            });
+        }
+
+        function attachRealtimeDatabaseListeners() {
+            const ticketsRef = ref(db, 'new_byd/tickets');
+            onValue(ticketsRef, (snapshot) => {
+                globallyTakenTicketsMap = snapshot.val() || {};
+                
+                let userTicketsCount = 0;
+                activeUnpaidOrder = null;
+
+                Object.entries(globallyTakenTicketsMap).forEach(([ticketKey, entry]) => {
+                    const st = (entry.status || '').toLowerCase().trim();
+                    const isUserMatch = entry.cardSequence === completeRawCardSequence || entry.phone === activeUserPhone;
+
+                    if (isUserMatch) {
+                        userTicketsCount++;
+                        if (st === 'unpaid') {
+                            activeUnpaidOrder = { key: ticketKey, ...entry };
+                        }
+                    }
+                });
+
+                const badgeEl = document.getElementById('notifCountBadge');
+                if (userTicketsCount > 0) {
+                    badgeEl.innerText = userTicketsCount;
+                    badgeEl.style.display = 'flex';
+                } else {
+                    badgeEl.style.display = 'none';
+                }
+
+                if (activeUnpaidOrder) {
+                    document.getElementById('unpaidOrderText').innerText = `Unpaid reservation for Position #${activeUnpaidOrder.ticketNum}. Complete or cancel it first.`;
+                    document.getElementById('unpaidOrderModal').classList.add('active');
+                } else {
+                    document.getElementById('unpaidOrderModal').classList.remove('active');
+                }
+
+                updatePoolMetrics();
+                calculateUserDailyTicketCount();
+            });
+        }
+
+        function updatePoolMetrics() {
+            let pendingCount = 0;
+            let approvedCount = 0;
+
+            Object.values(globallyTakenTicketsMap).forEach(entry => {
+                const st = (entry.status || '').toLowerCase().trim();
+                if (st === 'pending' || st === 'pending approval') {
+                    pendingCount++;
+                } else if (st === 'approved') {
+                    approvedCount++;
+                }
+            });
+
+            const paidTotal = pendingCount + approvedCount;
+            const totalLeft = Math.max(0, totalPoolCount - paidTotal);
+            const progressPercent = totalPoolCount > 0 ? Math.min(100, (paidTotal / totalPoolCount) * 100) : 0;
+            
+            document.getElementById('statSold').innerText = paidTotal;
+            document.getElementById('statRemaining').innerText = totalLeft;
+            document.getElementById('poolProgressBar').style.width = `${progressPercent}%`;
+        }
+
+        function calculateUserDailyTicketCount() {
+            const todayDateStr = new Date().toLocaleDateString();
+            userDailyTicketCount = 0;
+
+            Object.values(globallyTakenTicketsMap).forEach(entry => {
+                const isUserMatch = entry.cardSequence === completeRawCardSequence || entry.phone === activeUserPhone;
+                if (isUserMatch && entry.timestamp) {
+                    const entryDateStr = new Date(entry.timestamp).toLocaleDateString();
+                    if (entryDateStr === todayDateStr) {
+                        userDailyTicketCount++;
+                    }
+                }
+            });
+
+            document.getElementById('dailyQuotaBadge').innerText = `Today: ${userDailyTicketCount}/${maxDailyTicketsLimit}`;
+        }
+
+        function listenToAdminPaymentAccounts() {
+            const accountsRef = ref(db, 'new_byd_settings/accounts');
+            onValue(accountsRef, (snapshot) => {
+                dynamicAdminAccounts = {};
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(key => {
+                        const accountObj = data[key];
+                        if (accountObj && (accountObj.number || accountObj.account)) {
+                            dynamicAdminAccounts[key] = {
+                                name: accountObj.name || key.toUpperCase(),
+                                account: accountObj.number || accountObj.account,
+                                holder_name: accountObj.holder_name || accountObj.name || 'BYD Raffle Official',
+                                image: paymentImages[key] || 'c2.jpg'
+                            };
+                        }
+                    });
+                }
+                renderPaymentMethodsList();
+            });
+        }
+
+        function renderPaymentMethodsList() {
+            const methodsContainer = document.getElementById('adminPaymentMethodsList');
+            methodsContainer.innerHTML = '';
+            const keys = Object.keys(dynamicAdminAccounts);
+
+            if (keys.length === 0) {
+                methodsContainer.innerHTML = `<p style="font-size:12px; color:var(--text-secondary); text-align:center; padding: 12px;">No payment accounts available.</p>`;
+                return;
+            }
+
+            keys.forEach(key => {
+                const acc = dynamicAdminAccounts[key];
+                const row = document.createElement('div');
+                row.className = 'method-row';
+                row.onclick = () => {
+                    selectedMethodKey = key;
+                    document.getElementById('paymentMethodModal').classList.remove('active');
+                    processTicketReservation();
+                };
+                row.innerHTML = `
+                    <div class="method-left">
+                        <img src="${acc.image}" class="method-img" alt="${key}">
+                        <div>
+                            <div class="method-title">${acc.name}</div>
+                            <div class="method-sub">${ticketPrice.toLocaleString()} Br</div>
+                        </div>
+                    </div>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                `;
+                methodsContainer.appendChild(row);
+            });
+        }
+
+        function setupFormEngineListeners() {
+            const nameInput = document.getElementById('userFullName');
+            const numInput = document.getElementById('ticketNumberInput');
+            const locInput = document.getElementById('userLocation');
+
+            nameInput.addEventListener('input', validateGlobalInputsState);
+            numInput.addEventListener('input', executeLiveTicketStatusCheck);
+            locInput.addEventListener('input', validateGlobalInputsState);
+
+            document.getElementById('luckyPickBtn').addEventListener('click', () => {
+                if (totalPoolCount <= 0) {
+                    showCustomError("No positions available yet.");
+                    return;
+                }
+                const takenSet = new Set(Object.values(globallyTakenTicketsMap).map(e => parseInt(e.ticketNum)));
+                if (takenSet.size >= totalPoolCount) {
+                    showCustomError("All positions taken.");
+                    return;
+                }
+                let randomNum;
+                let attempts = 0;
+                do {
+                    randomNum = Math.floor(Math.random() * (totalPoolCount + 1));
+                    attempts++;
+                } while (takenSet.has(randomNum) && attempts < 500);
+
+                numInput.value = randomNum;
+                executeLiveTicketStatusCheck();
+            });
+            
+            document.getElementById('confirmPurchaseBtn').addEventListener('click', () => {
+                if (activeUnpaidOrder) {
+                    document.getElementById('unpaidOrderModal').classList.add('active');
+                    return;
+                }
+                if (userDailyTicketCount >= maxDailyTicketsLimit) {
+                    showCustomError(`Daily limit reached (${maxDailyTicketsLimit}).`);
+                    return;
+                }
+                document.getElementById('paymentMethodModal').classList.add('active');
+            });
+
+            document.getElementById('cancelUnpaidOrderBtn').addEventListener('click', () => {
+                if (!activeUnpaidOrder) return;
+                document.getElementById('unpaidOrderModal').classList.remove('active');
+                document.getElementById('cancelConfirmModal').classList.add('active');
+            });
+
+            document.getElementById('abortCancelBtn').addEventListener('click', () => {
+                document.getElementById('cancelConfirmModal').classList.remove('active');
+                if (activeUnpaidOrder) {
+                    document.getElementById('unpaidOrderModal').classList.add('active');
+                }
+            });
+
+            document.getElementById('proceedCancelBtn').addEventListener('click', async () => {
+                if (!activeUnpaidOrder) return;
+                const ticketKey = activeUnpaidOrder.key;
+                const updates = {};
+                updates[`/new_byd/tickets/${ticketKey}`] = null;
+                await update(ref(db), updates);
+                document.getElementById('cancelConfirmModal').classList.remove('active');
+                activeUnpaidOrder = null;
+            });
+
+            document.getElementById('payUnpaidOrderBtn').addEventListener('click', () => {
+                if (!activeUnpaidOrder) {
+                    showCustomError("No active unpaid order.");
+                    return;
+                }
+                sessionStorage.setItem('pending_byd_orderRef', activeUnpaidOrder.orderRef);
+                sessionStorage.setItem('pending_byd_ticketNum', activeUnpaidOrder.ticketNum);
+                sessionStorage.setItem('pending_byd_fullName', activeUnpaidOrder.fullName || '');
+                sessionStorage.setItem('pending_byd_location', activeUnpaidOrder.location);
+                sessionStorage.setItem('pending_byd_ticketKey', activeUnpaidOrder.key);
+                sessionStorage.setItem('pending_byd_selectedMethod', activeUnpaidOrder.paymentMethod || 'cbe');
+                sessionStorage.setItem('pending_byd_ticketPrice', ticketPrice);
+                window.location.href = "ocr.html";
+            });
+
+            document.getElementById('closePaymentModalBtn').addEventListener('click', () => {
+                document.getElementById('paymentMethodModal').classList.remove('active');
+            });
+        }
+
+        function executeLiveTicketStatusCheck() {
+            if (activeUnpaidOrder) return;
+
+            const inputField = document.getElementById('ticketNumberInput');
+            const feedback = document.getElementById('feedbackBadge');
+            const targetNum = parseInt(inputField.value);
+
+            if (userDailyTicketCount >= maxDailyTicketsLimit) {
+                feedback.className = "availability-status taken";
+                feedback.innerText = `Daily limit reached`;
+                isTicketAvailable = false;
+                validatedTicketNumber = null;
+                validateGlobalInputsState();
+                return;
+            }
+
+            if(!inputField.value || isNaN(targetNum)) {
+                feedback.className = "availability-status";
+                isTicketAvailable = false;
+                validatedTicketNumber = null;
+                validateGlobalInputsState();
+                return;
+            }
+
+            if(targetNum < 0 || targetNum > totalPoolCount) {
+                feedback.className = "availability-status taken";
+                feedback.innerText = `Range: 0 - ${totalPoolCount}`;
+                isTicketAvailable = false;
+                validatedTicketNumber = null;
+                validateGlobalInputsState();
+                return;
+            }
+
+            let isTaken = false;
+            Object.values(globallyTakenTicketsMap).forEach(entry => {
+                if(parseInt(entry.ticketNum) === targetNum) isTaken = true;
+            });
+
+            if(isTaken) {
+                feedback.className = "availability-status taken";
+                feedback.innerText = `#${targetNum} is taken`;
+                isTicketAvailable = false;
+                validatedTicketNumber = null;
+            } else {
+                feedback.className = "availability-status available";
+                feedback.innerText = `#${targetNum} is available`;
+                isTicketAvailable = true;
+                validatedTicketNumber = targetNum;
+            }
+            validateGlobalInputsState();
+        }
+
+        function validateGlobalInputsState() {
+            const fullName = document.getElementById('userFullName').value.trim();
+            const location = document.getElementById('userLocation').value.trim();
+            const submitBtn = document.getElementById('confirmPurchaseBtn');
+            if(fullName.length >= 2 && location.length >= 2 && isTicketAvailable && validatedTicketNumber !== null && userDailyTicketCount < maxDailyTicketsLimit && !activeUnpaidOrder) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        async function processTicketReservation() {
+            const fullName = document.getElementById('userFullName').value.trim();
+            const userCity = document.getElementById('userLocation').value.trim();
+            const rawInputVal = document.getElementById('ticketNumberInput').value.trim();
+            const finalTicketNum = (validatedTicketNumber !== null && validatedTicketNumber !== undefined) ? validatedTicketNumber : rawInputVal;
+
+            if (!fullName) {
+                showCustomError("Enter your full name.");
+                return;
+            }
+            if (!userCity) {
+                showCustomError("Enter city/location.");
+                return;
+            }
+            if (!finalTicketNum && finalTicketNum !== 0) {
+                showCustomError("Enter valid ticket number.");
+                return;
+            }
+
+            const timestampStr = new Date().toLocaleString();
+            const currentOrderRef = 'BYD-' + Math.floor(100000 + Math.random() * 900000);
+
+            const ticketRefNode = push(ref(db, 'new_byd/tickets'));
+            const currentTicketKey = ticketRefNode.key;
+            const currentTxKey = 'tx_' + Date.now();
+
+            try {
+                await set(ref(db, `users/${completeRawCardSequence}/phone`), activeUserPhone);
+                await set(ref(db, `users/${completeRawCardSequence}/fullName`), fullName);
+                await set(ref(db, `users/${completeRawCardSequence}/country`), userCountry);
+
+                const ticketData = {
+                    cardSequence: completeRawCardSequence, 
+                    phone: activeUserPhone, 
+                    fullName: fullName,
+                    ticketNum: Number(finalTicketNum),
+                    location: userCity, 
+                    timestamp: timestampStr, 
+                    status: 'unpaid',
+                    orderRef: currentOrderRef
+                };
+                await set(ref(db, `new_byd/tickets/${currentTicketKey}`), ticketData);
+
+                const txData = {
+                    title: `🎟️ BYD Raffle Ticket #${finalTicketNum}`, 
+                    amount: Number(ticketPrice), 
+                    type: 'ticket', 
+                    status: 'unpaid',
+                    campaign: 'BYD Song Plus', 
+                    fullName: fullName,
+                    ticketNum: Number(finalTicketNum), 
+                    location: userCity,
+                    orderRef: currentOrderRef, 
+                    timestamp: timestampStr
+                };
+                await set(ref(db, `users/${completeRawCardSequence}/transactions/${currentTxKey}`), txData);
+
+                sessionStorage.setItem('pending_byd_orderRef', currentOrderRef);
+                sessionStorage.setItem('pending_byd_ticketNum', finalTicketNum);
+                sessionStorage.setItem('pending_byd_fullName', fullName);
+                sessionStorage.setItem('pending_byd_location', userCity);
+                sessionStorage.setItem('pending_byd_ticketKey', currentTicketKey);
+                sessionStorage.setItem('pending_byd_txKey', currentTxKey);
+                sessionStorage.setItem('pending_byd_selectedMethod', selectedMethodKey);
+                sessionStorage.setItem('pending_byd_ticketPrice', ticketPrice);
+
+                window.location.href = "ocr.html";
+            } catch (err) {
+                console.error("Reservation Error Detail:", err);
+                showCustomError("Reservation failed. Try again.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>BirrGo - BYD Recent Tickets Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --dark-bg: #050505;
+            --accent-red: #ff1a1a;
+            --accent-green: #10b981;
+            --text-light: #ffffff;
+            --text-muted: #dedede;
+            --card-bg: rgba(15, 15, 15, 0.78);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 5px 18px rgba(0, 0, 0, 0.5);
+            --border-radius-md: 11px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.2px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--dark-bg);
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-view {
+            width: 100%;
+            height: 100dvh;
+            max-width: 450px;
+            background: linear-gradient(180deg, rgba(9,3,5,0.65) 0%, rgba(9,3,5,0.92) 100%), url('b.png') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+
+        .app-view::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 15%, rgba(220, 38, 38, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Header Style */
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: calc(16px + env(safe-area-inset-top)) 6% 16px 6%;
+            background: rgba(5, 5, 5, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.6);
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #ff1a1a;
+        }
+
+        .header-right-group {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Bold & Clear Green Live Tracker Badge */
+        .live-tracker-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(0, 0, 0, 0.6) 100%);
+            border: 1.5px solid rgba(16, 185, 129, 0.65);
+            padding: 5px 12px;
+            border-radius: 20px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981, 0 0 12px #34d399;
+            animation: pulse-animation 1.2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.9); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .live-tracker-text {
+            font-size: 10px;
+            font-weight: 800;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        /* App Content Area */
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+            z-index: 3;
+            padding: calc(75px + env(safe-area-inset-top)) 16px 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            justify-content: flex-start;
+            scrollbar-width: none;
+        }
+        .app-content::-webkit-scrollbar { display: none; }
+
+        /* User Personal Info Profile Card with Top-Right Ticket Badges */
+        .user-profile-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-left: 3.5px solid var(--accent-red);
+            padding: 12px 14px;
+            border-radius: var(--border-radius-md);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .user-profile-left {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .user-profile-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-profile-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .user-profile-tickets {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 5px;
+            max-width: 48%;
+            flex-shrink: 0;
+        }
+
+        .my-ticket-pill {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(127, 29, 29, 0.5) 100%);
+            border: 1px solid rgba(255, 215, 0, 0.55);
+            color: #ffd700;
+            padding: 3px 8px;
+            border-radius: 7px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+        }
+
+        .info-description-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-left: 3.5px solid var(--accent-red);
+            padding: 12px 14px;
+            border-radius: var(--border-radius-md);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .price-highlight {
+            color: #38bdf8;
+            font-weight: 800;
+            font-size: 1.05rem;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 11px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            padding: 12px 14px;
+            text-align: center;
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--card-shadow);
+        }
+
+        .metric-card.taken { border-left: 3.5px solid var(--accent-red); }
+        .metric-card.available { border-left: 3.5px solid #059669; }
+
+        .metric-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .metric-card.available .metric-value { color: #34d399; }
+
+        .metric-label {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            border-left: 3px solid #ffd700;
+            padding-left: 7px;
+        }
+
+        .tickets-3col-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+        }
+
+        .ticket-grid-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-left: 3.5px solid var(--accent-red);
+            padding: 11px 7px;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            justify-content: space-between;
+            min-height: 98px;
+        }
+
+        .number-badge {
+            background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%);
+            color: #ffd700;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            margin-bottom: 4px;
+        }
+
+        .owner-phone { 
+            font-size: 0.82rem; 
+            font-weight: 800; 
+            color: var(--text-light); 
+        }
+        
+        .owner-meta { 
+            font-size: 0.74rem; 
+            font-weight: 600;
+            color: var(--text-muted); 
+            margin-top: 2px; 
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .owner-location {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #38bdf8;
+            margin-top: 2px;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Action Buttons Container */
+        .action-buttons-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: auto;
+            margin-bottom: 10px;
+        }
+
+        .buy-ticket-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #000000;
+            font-size: 1.15rem;
+            font-weight: 800;
+            padding: 17px 0;
+            width: 100%;
+            border-radius: 16px;
+            text-decoration: none;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            gap: 8px;
+            
+            transform-style: preserve-3d;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.3),
+                0 10px 25px rgba(255, 255, 255, 0.15),
+                0 0 50px rgba(255, 255, 255, 0.1),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -5px 12px rgba(0, 0, 0, 0.15);
+            
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        @keyframes floatAnimation {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg);
+            }
+            50% {
+                transform: translateY(-5px) rotateX(2deg);
+            }
+        }
+
+        .buy-ticket-btn:hover {
+            animation-play-state: paused;
+            transform: translateY(-6px) scale(1.02) rotateX(4deg);
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 
+                0 10px 15px rgba(0, 0, 0, 0.4),
+                0 20px 40px rgba(255, 255, 255, 0.3),
+                0 0 80px rgba(255, 255, 255, 0.25),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -6px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .buy-ticket-btn:active {
+            transform: translateY(-2px) scale(0.98) rotateX(0deg);
+            box-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.4),
+                0 5px 15px rgba(255, 255, 255, 0.2),
+                inset 0 2px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .matrix-total-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(20, 20, 20, 0.85);
+            color: #ffd700;
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding: 13px 0;
+            width: 100%;
+            border-radius: 14px;
+            text-decoration: none;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            cursor: pointer;
+            gap: 8px;
+            backdrop-filter: blur(6px);
+            transition: all 0.2s ease;
+        }
+
+        .matrix-total-btn:hover {
+            background: rgba(30, 30, 30, 0.95);
+            border-color: rgba(255, 215, 0, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .matrix-total-btn:active {
+            transform: scale(0.97);
+        }
+
+        .loading-text {
+            text-align: center;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            padding: 12px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            border: 1px dashed rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        /* --- NETWORK STATUS POPUP STYLES --- */
+        .net-banner {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translate(-50%, -160%);
+            width: calc(100% - 32px);
+            max-width: 420px;
+            background: #111827;
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 9999;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s;
+        }
+        .net-banner.visible {
+            transform: translate(-50%, 0);
+        }
+        .net-banner.offline {
+            background: #991b1b;
+        }
+        .net-banner.slow {
+            background: #b45309;
+        }
+        .net-banner.online {
+            background: #059669;
+        }
+        .net-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+        .net-banner-title {
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .net-banner-sub {
+            font-size: 11px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .net-banner-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .net-banner-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Wide Network Status Popup Banner -->
+    <div id="networkStatusBanner" class="net-banner" role="status" aria-live="polite">
+        <div class="net-banner-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            <div>
+                <div class="net-banner-title" id="netBannerTitle">No Internet Connection</div>
+                <div class="net-banner-sub" id="netBannerSub">Showing cached data. Reconnecting automatically...</div>
+            </div>
+        </div>
+        <button type="button" class="net-banner-btn" onclick="window.location.reload()">Retry</button>
+    </div>
+
+    <div class="app-view">
+        
+        <header>
+            <a href="index.html" class="logo">BYD <span>LOTTER</span></a>
+            <div class="header-right-group">
+                <div class="live-tracker-badge">
+                    <span class="pulse-dot"></span>
+                    <span class="live-tracker-text">Live Active</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-content">
+            
+            <!-- User Login Personal Information Card with Ticket Numbers on Top-Right -->
+            <div id="userProfileCard" class="user-profile-card" style="display: none;">
+                <div class="user-profile-left">
+                    <div class="user-profile-name" id="userProfileFullName"></div>
+                    <div class="user-profile-meta" id="userProfileMeta"></div>
+                </div>
+                <div class="user-profile-tickets" id="userTicketsContainer" style="display: none;"></div>
+            </div>
+
+            <div class="section-label">Recent 3 Taken Tickets</div>
+
+            <div id="loadingIndicator" class="loading-text">Syncing database...</div>
+
+            <!-- 3-Column Grid Container -->
+            <div id="lastTicketsContainer" class="tickets-3col-grid"></div>
+
+            <!-- Price Card (Strictly populated from /new_byd_settings in Firebase, without Total Limit) -->
+            <div class="info-description-card" id="settingsInfoCard" style="display: none;">
+                <p><span class="price-highlight" id="dynamicPriceDisplay"></span></p>
+            </div>
+
+            <!-- Summary Counters -->
+            <div class="metrics-grid">
+                <div class="metric-card taken">
+                    <div class="metric-value" id="countTaken">--</div>
+                    <div class="metric-label">Taken Numbers</div>
+                </div>
+                <div class="metric-card available">
+                    <div class="metric-value" id="countAvailable">--</div>
+                    <div class="metric-label">Available Numbers</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons Group -->
+            <div class="action-buttons-group">
+                <button class="buy-ticket-btn" onclick="window.location.href='car3.html'">
+                    <span>Buy Ticket Now</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <button class="matrix-total-btn" onclick="window.location.href='car4.html'">
+                    <span>View Live Matrix Total</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            databaseURL: "https://byd-87f69-default-rtdb.firebaseio.com"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Retrieve logged-in user identification keys from localStorage or stored profiles
+        let currentUserId = localStorage.getItem('byd_user_uid') || localStorage.getItem('userId') || "";
+        let currentUserPhone = localStorage.getItem('byd_user_phone') || localStorage.getItem('userPhone') || "";
+
+        const savedProfileRaw = localStorage.getItem('byd_user_profile');
+        if (savedProfileRaw) {
+            try {
+                const p = JSON.parse(savedProfileRaw);
+                if (p.cardSequence) currentUserId = p.cardSequence;
+                if (p.phone) currentUserPhone = p.phone;
+            } catch (e) {}
+        }
+
+        let dbTotalTickets = null;
+        let dbTakenCount = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchPortalData();
+            fetchUserProfileData();
+        });
+
+        // Format phone number: skip leading 0 (or +251/251) and show digits from 2nd to 5th position (e.g. 0912345678 -> 9123****)
+        function formatMaskedPhone(rawPhone) {
+            if (!rawPhone) return "";
+            let digits = String(rawPhone).replace(/\D/g, '');
+            if (digits.startsWith('251')) {
+                digits = digits.slice(3);
+            } else if (digits.startsWith('0')) {
+                digits = digits.slice(1);
+            }
+            if (!digits) return "";
+            const visiblePart = digits.substring(0, 4);
+            return `${visiblePart}****`;
+        }
+
+        // Fetch logged-in user's personal info from /users/$uid or profile cache
+        async function fetchUserProfileData() {
+            const profileCard = document.getElementById('userProfileCard');
+            
+            if (savedProfileRaw) {
+                try {
+                    const userData = JSON.parse(savedProfileRaw);
+                    if (userData && userData.fullName) {
+                        profileCard.style.display = 'flex';
+                        document.getElementById('userProfileFullName').innerText = userData.fullName;
+                        const metaParts = [userData.phone, userData.city || userData.country].filter(Boolean);
+                        document.getElementById('userProfileMeta').innerText = metaParts.join(' • ');
+                        return;
+                    }
+                } catch(e) {}
+            }
+
+            if (!currentUserId) {
+                profileCard.style.display = 'none';
+                return;
+            }
+
+            try {
+                const userSnap = await get(ref(db, `users/${currentUserId}`));
+                const userData = userSnap.val();
+                if (userData) {
+                    profileCard.style.display = 'flex';
+                    document.getElementById('userProfileFullName').innerText = userData.fullName || "";
+                    const metaParts = [userData.phone, userData.country || userData.city].filter(Boolean);
+                    document.getElementById('userProfileMeta').innerText = metaParts.join(' • ');
+                } else {
+                    profileCard.style.display = 'none';
+                }
+            } catch (err) {
+                profileCard.style.display = 'none';
+            }
+        }
+
+        function fetchPortalData() {
+            // 1. Read Settings (Price & Total Tickets Limit) strictly from /new_byd_settings
+            const settingsRef = ref(db, 'new_byd_settings');
+            onValue(settingsRef, (snapshot) => {
+                const rootSettings = snapshot.val();
+                const infoCard = document.getElementById('settingsInfoCard');
+
+                if (!rootSettings) {
+                    infoCard.style.display = 'none';
+                    return;
+                }
+
+                const settings = rootSettings.config || rootSettings;
+
+                const rawPrice = settings.price ?? settings.ticketPrice ?? settings.amount;
+                const rawTotal = settings.totalTickets ?? settings.maxTickets ?? settings.total ?? settings.limit;
+
+                const parsedPrice = rawPrice !== undefined && rawPrice !== null && rawPrice !== '' ? Number(rawPrice) : null;
+                const parsedTotal = rawTotal !== undefined && rawTotal !== null && rawTotal !== '' ? parseInt(rawTotal, 10) : null;
+
+                if (parsedPrice !== null && !isNaN(parsedPrice)) {
+                    document.getElementById('dynamicPriceDisplay').innerText = `${parsedPrice.toLocaleString()} Birr Only | ${parsedPrice.toLocaleString()} ብር ብቻ`;
+                    infoCard.style.display = 'block';
+                } else {
+                    document.getElementById('dynamicPriceDisplay').innerText = '';
+                    infoCard.style.display = 'none';
+                }
+
+                if (parsedTotal !== null && !isNaN(parsedTotal)) {
+                    dbTotalTickets = parsedTotal;
+                } else {
+                    dbTotalTickets = null;
+                }
+
+                updateAvailableCount();
+            });
+
+            // 2. Read Tickets from /new_byd/tickets
+            const ticketsRef = ref(db, 'new_byd/tickets');
+            onValue(ticketsRef, (snapshot) => {
+                document.getElementById('loadingIndicator').style.display = 'none';
+                const data = snapshot.val() || {};
+
+                const takenList = [];
+                const myTicketsList = [];
+                
+                Object.values(data).forEach(t => {
+                    if (t && t.ticketNum !== undefined && !isNaN(t.ticketNum)) {
+                        const st = String(t.status || '').toLowerCase().trim();
+                        if (st === 'approved' || st === 'pending' || st === 'pending approval') {
+                            const locValue = t.location || t.city || t.country || "";
+                            const ticketObj = {
+                                ticketNum: parseInt(t.ticketNum, 10),
+                                phone: t.phone ? String(t.phone).trim() : "",
+                                fullName: t.fullName ? String(t.fullName).trim() : "",
+                                location: locValue ? String(locValue).trim() : "",
+                                timestamp: Number(t.timestamp) || 0,
+                                userId: t.userId ? String(t.userId).trim() : "",
+                                cardSequence: t.cardSequence ? String(t.cardSequence).trim() : ""
+                            };
+                            takenList.push(ticketObj);
+
+                            // Check if this ticket belongs to the logged-in user
+                            const isUserMatch = (currentUserId && (ticketObj.userId === currentUserId || ticketObj.cardSequence === currentUserId)) || 
+                                                (currentUserPhone && ticketObj.phone === currentUserPhone);
+
+                            if (isUserMatch && st !== 'unpaid') {
+                                myTicketsList.push(ticketObj.ticketNum);
+                            }
+                        }
+                    }
+                });
+
+                // Render user's purchased ticket badges on the top-right corner of their profile card
+                const userTicketsContainer = document.getElementById('userTicketsContainer');
+                userTicketsContainer.innerHTML = '';
+
+                if (myTicketsList.length > 0) {
+                    userTicketsContainer.style.display = 'flex';
+                    const uniqueUserTickets = [...new Set(myTicketsList)].sort((a, b) => a - b);
+                    uniqueUserTickets.forEach(num => {
+                        const pill = document.createElement('span');
+                        pill.className = 'my-ticket-pill';
+                        pill.innerText = `#${num.toString().padStart(4, '0')}`;
+                        userTicketsContainer.appendChild(pill);
+                    });
+                } else {
+                    userTicketsContainer.style.display = 'none';
+                }
+
+                dbTakenCount = takenList.length;
+                document.getElementById('countTaken').innerText = dbTakenCount.toLocaleString();
+                updateAvailableCount();
+
+                const container = document.getElementById('lastTicketsContainer');
+                container.innerHTML = '';
+
+                if (takenList.length > 0) {
+                    container.style.display = 'grid';
+                    takenList.sort((a, b) => (b.timestamp - a.timestamp) || (b.ticketNum - a.ticketNum));
+                    
+                    // Recent top 3 taken tickets
+                    const top3 = takenList.slice(0, 3);
+                    
+                    top3.forEach(latest => {
+                        const paddedNum = latest.ticketNum.toString().padStart(4, '0');
+                        const maskedPhone = formatMaskedPhone(latest.phone);
+
+                        const ticketBox = document.createElement('div');
+                        ticketBox.className = 'ticket-grid-box';
+                        ticketBox.innerHTML = `
+                            <div class="number-badge">#${paddedNum}</div>
+                            ${maskedPhone ? `<div class="owner-phone">📞 ${maskedPhone}</div>` : ''}
+                            ${latest.fullName ? `<div class="owner-meta">👤 ${latest.fullName}</div>` : ''}
+                            ${latest.location ? `<div class="owner-location"> ${latest.location}</div>` : ''}
+                        `;
+                        container.appendChild(ticketBox);
+                    });
+
+                    for (let i = top3.length; i < 3; i++) {
+                        const emptyBox = document.createElement('div');
+                        emptyBox.className = 'ticket-grid-box';
+                        emptyBox.style.opacity = '0.4';
+                        emptyBox.innerHTML = `
+                            <div class="number-badge" style="background:#334155;color:#94a3b8;">#----</div>
+                            <div class="owner-phone" style="font-size:0.75rem;">Available</div>
+                            <div class="owner-meta">Open Slot</div>
+                        `;
+                        container.appendChild(emptyBox);
+                    }
+
+                } else {
+                    container.style.display = 'block';
+                    container.innerHTML = `<div class="loading-text">No taken tickets found yet.</div>`;
+                }
+            });
+        }
+
+        function updateAvailableCount() {
+            if (dbTotalTickets === null || dbTakenCount === null) return;
+            const totalSlots = dbTotalTickets + 1;
+            const availableCount = Math.max(0, totalSlots - dbTakenCount);
+            document.getElementById('countAvailable').innerText = availableCount.toLocaleString();
+        }
+    </script>
+
+    <!-- Network Status Popup Script -->
+    <script>
+        const netBanner = document.getElementById('networkStatusBanner');
+        const netTitle = document.getElementById('netBannerTitle');
+        const netSub = document.getElementById('netBannerSub');
+        let hideBannerTimer = null;
+
+        function showNetworkPopup(state) {
+            clearTimeout(hideBannerTimer);
+            netBanner.classList.remove('offline', 'slow', 'online');
+
+            if (state === 'OFFLINE') {
+                netBanner.classList.add('offline', 'visible');
+                netTitle.innerText = 'You Are Offline';
+                netSub.innerText = 'Check your mobile connection.';
+            } else if (state === 'SLOW') {
+                netBanner.classList.add('slow', 'visible');
+                netTitle.innerText = 'Slow Internet Detected';
+                netSub.innerText = 'Loaded cached page for fast speed.';
+            } else if (state === 'ONLINE') {
+                if (!netBanner.classList.contains('visible')) return;
+                netBanner.classList.add('online', 'visible');
+                netTitle.innerText = 'Back Online';
+                netSub.innerText = 'Connection restored successfully.';
+                hideBannerTimer = setTimeout(() => {
+                    netBanner.classList.remove('visible');
+                }, 3000);
+            }
+        }
+
+        window.addEventListener('offline', () => showNetworkPopup('OFFLINE'));
+        window.addEventListener('online', () => showNetworkPopup('ONLINE'));
+
+        if (navigator.connection) {
+            const checkConnectionSpeed = () => {
+                if (!navigator.onLine) return;
+                const type = navigator.connection.effectiveType;
+                if (type === 'slow-2g' || type === '2g') {
+                    showNetworkPopup('SLOW');
+                }
+            };
+            navigator.connection.addEventListener('change', checkConnectionSpeed);
+            checkConnectionSpeed();
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.log('Service Worker registration failed:', err);
+                });
+            });
+
+            navigator.serviceWorker.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'NETWORK_STATUS') {
+                    showNetworkPopup(event.data.status);
+                }
+            });
+        }
+
+        if (!navigator.onLine) {
+            showNetworkPopup('OFFLINE');
+        }
+    </script>
+</body>
+</html>

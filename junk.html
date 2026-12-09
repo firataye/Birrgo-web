@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto-Detect &amp; Save Facebook Pages to Firebase</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+      margin: 0;
+      padding: 20px 14px;
+    }
+    .container { max-width: 860px; margin: 0 auto; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 14px; color: #1877f2; }
+    h2 { font-size: 1.08rem; margin: 0 0 10px; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 12px;
+      border: 1px solid #ccd0d5;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    textarea.bulk-box {
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    button {
+      background: #1877f2;
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #166fe5; }
+    button:disabled { background: #9cb4d8; cursor: not-allowed; }
+    button.btn-secondary {
+      background: #4b4f56;
+      width: auto;
+      padding: 8px 14px;
+      margin: 0;
+      font-size: 13px;
+    }
+    button.btn-danger {
+      background: #e41e3f;
+      width: auto;
+      padding: 8px 14px;
+      margin: 0;
+      font-size: 13px;
+    }
+    button.btn-success {
+      background: #1f8b4c;
+      width: auto;
+      padding: 8px 14px;
+      margin: 0;
+      font-size: 13px;
+    }
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0 12px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: auto; margin: 0; }
+    .preview-item {
+      border: 1px solid #ebedf0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f8f9fa;
+    }
+    .preview-item:last-child { margin-bottom: 0; }
+    .token-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #4b4f56;
+      word-break: break-all;
+    }
+    .status-msg { font-weight: 600; margin: 8px 0 0; }
+    .hidden { display: none; }
+    small { color: #65676b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Bulk Paste &amp; Auto-Save Facebook Pages (Firebase)</h1>
+
+    <!-- LOGIN CARD -->
+    <div id="loginCard" class="card">
+      <h2>Admin Sign In</h2>
+      <form id="emailLoginForm">
+        <input
+          type="email"
+          id="emailInput"
+          value="firatech2541@gmail.com"
+          placeholder="Admin Email"
+          required
+        />
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="Password"
+          required
+        />
+        <button type="submit" id="emailLoginBtn">Sign In</button>
+      </form>
+      <p id="loginError" style="color:#e41e3f; margin:6px 0 0;"></p>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appSection" class="hidden">
+      <div class="topbar">
+        <small id="userLabel"></small>
+        <button type="button" id="logoutBtn" class="btn-secondary">Sign Out</button>
+      </div>
+
+      <div class="card">
+        <h2>Paste Long /me/accounts JSON or Text</h2>
+        <small>
+          Paste very long text from Graph API Explorer (<code>/me/accounts</code>)[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span).
+          It automatically extracts each page's actual <strong>name</strong>, <strong>id</strong>, and <strong>access_token</strong>
+          (ignoring category names) and saves them to <code>fbPages</code> in Firebase Realtime Database[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)[span_14](start_span)[span_14](end_span).
+        </small>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="autoSaveCheckbox" checked />
+          <strong>Auto Save to Firebase</strong> (automatically detects and saves pages as soon as you paste)
+        </label>
+
+        <textarea
+          id="bulkTextInput"
+          class="bulk-box"
+          placeholder='Paste long JSON or text here, e.g.:
+{
+  "data": [
+    {
+      "access_token": "EAAUJH0YnNZAQ...",
+      "category": "Personal blog",
+      "category_list": [{ "id": "2700", "name": "Personal blog" }],
+      "name": "Piya uae",
+      "id": "1397766173421420"
+    }
+  ]
+}'
+        ></textarea>
+
+        <div class="row-actions">
+          <button type="button" id="detectBtn" class="btn-secondary">Detect Pages</button>
+          <button type="button" id="saveDetectedBtn" class="btn-success">Save Detected to Firebase</button>
+          <button type="button" id="clearTextBtn" class="btn-danger">Clear Box</button>
+        </div>
+
+        <p id="statusMessage" class="status-msg"></p>
+      </div>
+
+      <div class="card">
+        <h2>Detected Pages Preview (<span id="detectedCount">0</span>)</h2>
+        <div id="detectedPreviewContainer">
+          <small>No pages detected yet. Paste long text above.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLpsaHZAkQaItuLnLN1d4DEj735_3Zho0",
+      authDomain: "facebook-d49ac.firebaseapp.com",
+      databaseURL: "https://facebook-d49ac-default-rtdb.firebaseio.com",
+      projectId: "facebook-d49ac",
+      storageBucket: "facebook-d49ac.firebasestorage.app",
+      messagingSenderId: "574829461616",
+      appId: "1:574829461616:web:9a6a1cad912da293d4f4b5",
+      measurementId: "G-E8RFDP367Z"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const loginCard = document.getElementById("loginCard");
+    const appSection = document.getElementById("appSection");
+    const loginError = document.getElementById("loginError");
+    const userLabel = document.getElementById("userLabel");
+    const emailLoginForm = document.getElementById("emailLoginForm");
+    const emailLoginBtn = document.getElementById("emailLoginBtn");
+    const autoSaveCheckbox = document.getElementById("autoSaveCheckbox");
+    const bulkTextInput = document.getElementById("bulkTextInput");
+    const detectBtn = document.getElementById("detectBtn");
+    const saveDetectedBtn = document.getElementById("saveDetectedBtn");
+    const clearTextBtn = document.getElementById("clearTextBtn");
+    const statusMessage = document.getElementById("statusMessage");
+    const detectedCount = document.getElementById("detectedCount");
+    const detectedPreviewContainer = document.getElementById("detectedPreviewContainer");
+
+    let existingPagesMap = {};
+    let detectedPages = [];
+    let isSaving = false;
+    let autoSaveTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setStatus(text, color = "#1877f2") {
+      statusMessage.style.color = color;
+      statusMessage.textContent = text;
+    }
+
+    function normalizePageCandidate(item) {
+      if (!item || typeof item !== "object") return null;
+      const pageName = String(item.name ?? item.pageName ?? "").trim();
+      const fbPageId = String(item.id ?? item.fbPageId ?? item.page_id ?? "").trim();
+      const accessToken = String(item.access_token ?? item.accessToken ?? item.token ?? "").trim();
+
+      if (!pageName || !fbPageId || !accessToken) return null;
+      if (!/^\d{5,}$/.test(fbPageId)) return null;
+      if (accessToken.length < 15) return null;
+
+      return { pageName, fbPageId, accessToken };
+    }
+
+    function extractPagesFromRawText(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return [];
+
+      const resultsById = new Map();
+
+      function addCandidate(cand) {
+        const norm = normalizePageCandidate(cand);
+        if (!norm) return;
+        resultsById.set(norm.fbPageId, norm);
+      }
+
+      // 1. Try full JSON parse first
+      try {
+        const parsed = JSON.parse(text);
+        if (Array.isArray(parsed)) {
+          parsed.forEach(addCandidate);
+        } else if (parsed && Array.isArray(parsed.data)) {
+          parsed.data.forEach(addCandidate);
+        } else if (parsed && typeof parsed === "object") {
+          addCandidate(parsed);
+        }
+        if (resultsById.size > 0) {
+          return Array.from(resultsById.values());
+        }
+      } catch {}
+
+      // 2. Fallback for /me/accounts blocks where category_list appears before page "name" and "id"
+      const afterCategoryRegex = /"access_token"\s*:\s*"([^"]+)"[\s\S]*?"category_list"\s*:\s*\[[\s\S]*?\][\s\S]*?"name"\s*:\s*"((?:\\.|[^"\\])*)"[\s\S]*?"id"\s*:\s*"(\d+)"/g;
+      let match;
+      while ((match = afterCategoryRegex.exec(text)) !== null) {
+        addCandidate({
+          access_token: match[1],
+          name: match[2].replace(/\\"/g, '"'),
+          id: match[3]
+        });
+      }
+
+      // 3. Fallback when category_list is absent
+      const directBlockRegex = /"access_token"\s*:\s*"([^"]+)"(?:(?!\bcategory_list\b)[\s\S])*?"name"\s*:\s*"((?:\\.|[^"\\])*)"[\s\S]*?"id"\s*:\s*"(\d+)"/g;
+      while ((match = directBlockRegex.exec(text)) !== null) {
+        addCandidate({
+          access_token: match[1],
+          name: match[2].replace(/\\"/g, '"'),
+          id: match[3]
+        });
+      }
+
+      return Array.from(resultsById.values());
+    }
+
+    function renderDetectedPreview(pages) {
+      detectedCount.textContent = String(pages.length);
+      if (!pages.length) {
+        detectedPreviewContainer.innerHTML = "<small>No valid pages (name, id, access_token) detected yet.</small>";
+        return;
+      }
+
+      detectedPreviewContainer.innerHTML = pages
+        .map((p, idx) => {
+          const maskedToken =
+            p.accessToken.length > 18
+              ? `${p.accessToken.slice(0, 10)}...${p.accessToken.slice(-6)}`
+              : p.accessToken;
+          return `
+            <div class="preview-item">
+              <strong>${idx + 1}. ${escapeHtml(p.pageName)}</strong>
+              <div><small>Page ID: <code>${escapeHtml(p.fbPageId)}</code></small></div>
+              <div class="token-mono">Token: ${escapeHtml(maskedToken)}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function findExistingKeyByFbPageId(fbPageId) {
+      for (const [key, val] of Object.entries(existingPagesMap)) {
+        if (String(val?.fbPageId || "").trim() === String(fbPageId).trim()) {
+          return key;
+        }
+      }
+      return null;
+    }
+
+    async function savePagesToFirebase(pages) {
+      if (!auth.currentUser) {
+        setStatus("Please sign in first.", "#e41e3f");
+        return;
+      }
+      if (!pages.length) {
+        setStatus("No valid pages found to save.", "#e41e3f");
+        return;
+      }
+      if (isSaving) return;
+
+      isSaving = true;
+      saveDetectedBtn.disabled = true;
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      try {
+        for (const page of pages) {
+          const existingKey = findExistingKeyByFbPageId(page.fbPageId);
+          if (existingKey) {
+            await update(ref(db, `fbPages/${existingKey}`), {
+              pageName: page.pageName,
+              fbPageId: page.fbPageId,
+              accessToken: page.accessToken,
+              updatedAt: Date.now()
+            });
+            updatedCount++;
+          } else {
+            await set(push(ref(db, "fbPages")), {
+              pageName: page.pageName,
+              fbPageId: page.fbPageId,
+              accessToken: page.accessToken,
+              createdAt: Date.now()
+            });
+            addedCount++;
+          }
+        }
+        setStatus(
+          `Saved to Firebase! Added: ${addedCount}, Updated: ${updatedCount} (Total: ${pages.length}).`,
+          "#155724"
+        );
+      } catch (err) {
+        setStatus("Firebase save error: " + err.message, "#e41e3f");
+      } finally {
+        isSaving = false;
+        saveDetectedBtn.disabled = false;
+      }
+    }
+
+    async function runDetect(shouldAutoSave = false) {
+      detectedPages = extractPagesFromRawText(bulkTextInput.value);
+      renderDetectedPreview(detectedPages);
+
+      if (!detectedPages.length) {
+        if (bulkTextInput.value.trim()) {
+          setStatus("Could not detect complete pages (needs name, id, and access_token).", "#e41e3f");
+        } else {
+          setStatus("", "#1877f2");
+        }
+        return;
+      }
+
+      setStatus(`Detected ${detectedPages.length} page(s).`, "#1877f2");
+      if (shouldAutoSave && autoSaveCheckbox.checked) {
+        await savePagesToFirebase(detectedPages);
+      }
+    }
+
+    bulkTextInput.addEventListener("input", () => {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        runDetect(true);
+      }, 450);
+    });
+
+    bulkTextInput.addEventListener("paste", () => {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        runDetect(true);
+      }, 200);
+    });
+
+    detectBtn.addEventListener("click", () => runDetect(false));
+    saveDetectedBtn.addEventListener("click", () => savePagesToFirebase(detectedPages));
+
+    clearTextBtn.addEventListener("click", () => {
+      bulkTextInput.value = "";
+      detectedPages = [];
+      renderDetectedPreview([]);
+      setStatus("", "#1877f2");
+    });
+
+    emailLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      emailLoginBtn.disabled = true;
+      emailLoginBtn.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        loginError.textContent = err.message;
+      } finally {
+        emailLoginBtn.disabled = false;
+        emailLoginBtn.textContent = "Sign In";
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginCard.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        userLabel.innerHTML = `Signed in as <strong>${escapeHtml(user.email)}</strong>`;
+        onValue(ref(db, "fbPages"), (snap) => {
+          existingPagesMap = snap.val() || {};
+        });
+      } else {
+        loginCard.classList.remove("hidden");
+        appSection.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
