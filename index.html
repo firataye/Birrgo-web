@@ -121,8 +121,8 @@
             background: linear-gradient(90deg, #ff1a1a, #ff7b7b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: none; 
-            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.9)); 
+            text-shadow: none;
+            filter: drop-shadow(0 4px 15px rgba(0, 0, 0, 0.9));
         }
 
         @keyframes textGlowPulse {
@@ -136,11 +136,13 @@
             }
         }
 
-        /* Get Started Button Container */
+        /* Buttons Container */
         .btn-container {
             width: 100%;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
             margin-bottom: 10px;
             perspective: 1000px;
         }
@@ -154,14 +156,14 @@
             font-size: 1.1rem;
             font-weight: 800;
             padding: 18px 0;
-            width: 80%;
+            width: 85%;
             max-width: 380px;
             border-radius: 16px;
             text-decoration: none;
             letter-spacing: 1.5px;
             text-transform: uppercase;
             transform-style: preserve-3d;
-            box-shadow: 
+            box-shadow:
                 0 4px 6px rgba(0, 0, 0, 0.3),
                 0 10px 25px rgba(255, 255, 255, 0.15),
                 0 0 50px rgba(255, 255, 255, 0.1),
@@ -185,7 +187,7 @@
             transform: translateY(-8px) scale(1.02) rotateX(4deg);
             background: #ffffff;
             color: #000000;
-            box-shadow: 
+            box-shadow:
                 0 10px 15px rgba(0, 0, 0, 0.4),
                 0 20px 40px rgba(255, 255, 255, 0.3),
                 0 0 80px rgba(255, 255, 255, 0.25),
@@ -195,10 +197,188 @@
 
         .btn-get-started:active {
             transform: translateY(-2px) scale(0.98) rotateX(0deg);
-            box-shadow: 
+            box-shadow:
                 0 2px 4px rgba(0, 0, 0, 0.4),
                 0 5px 15px rgba(255, 255, 255, 0.2),
                 inset 0 2px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* UAE & Saudi Arabia Live Button — White 3D with Light Blue Backlight */
+        .btn-live {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            color: #000000;
+            font-size: 1rem;
+            font-weight: 800;
+            padding: 16px 0;
+            width: 85%;
+            max-width: 380px;
+            border-radius: 16px;
+            border: 1px solid rgba(125, 211, 252, 0.7);
+            cursor: pointer;
+            letter-spacing: 1px;
+            transform-style: preserve-3d;
+            box-shadow:
+                0 4px 8px rgba(0, 0, 0, 0.35),
+                0 10px 28px rgba(56, 189, 248, 0.45),
+                0 0 42px rgba(125, 211, 252, 0.35),
+                inset 0 2px 3px rgba(255, 255, 255, 1),
+                inset 0 -5px 12px rgba(56, 189, 248, 0.22);
+            transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            animation: floatAnimation 3s ease-in-out infinite;
+        }
+
+        .btn-live:hover:not(:disabled) {
+            animation-play-state: paused;
+            transform: translateY(-6px) scale(1.02) rotateX(4deg);
+            background: #ffffff;
+            color: #000000;
+            box-shadow:
+                0 10px 18px rgba(0, 0, 0, 0.4),
+                0 18px 42px rgba(56, 189, 248, 0.65),
+                0 0 65px rgba(125, 211, 252, 0.55),
+                inset 0 2px 4px rgba(255, 255, 255, 1),
+                inset 0 -6px 14px rgba(56, 189, 248, 0.28);
+        }
+
+        .btn-live:active:not(:disabled) {
+            transform: translateY(-1px) scale(0.98) rotateX(0deg);
+            box-shadow:
+                0 2px 6px rgba(0, 0, 0, 0.4),
+                0 6px 20px rgba(56, 189, 248, 0.45),
+                inset 0 2px 2px rgba(255, 255, 255, 0.9);
+        }
+
+        .btn-live:disabled {
+            animation-play-state: paused;
+            opacity: 0.75;
+            cursor: wait;
+        }
+
+        /* --- CENTERED VPN RESTRICTION POPUP MODAL --- */
+        .vpn-modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 10000;
+        }
+
+        .vpn-modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .vpn-modal {
+            width: 100%;
+            max-width: 390px;
+            margin: auto;
+            background: #141418;
+            color: #ffffff;
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            border-radius: 20px;
+            padding: 28px 22px 22px;
+            text-align: center;
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.75),
+                0 0 36px rgba(56, 189, 248, 0.22);
+            position: relative;
+        }
+
+        .vpn-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .vpn-modal-close:hover {
+            color: #ffffff;
+        }
+
+        .vpn-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .vpn-modal h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .vpn-modal p {
+            font-size: 0.93rem;
+            color: #d1d5db;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .vpn-country-pills {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .vpn-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .vpn-ok-btn {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 12px;
+            background: #ff1a1a;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .vpn-ok-btn:hover {
+            background: #dc2626;
         }
 
         /* --- NETWORK STATUS POPUP STYLES --- */
@@ -303,6 +483,23 @@
         <button type="button" class="net-banner-btn" onclick="window.location.reload()">Retry</button>
     </div>
 
+    <!-- Centered VPN / Live Inside UAE Popup Modal -->
+    <div id="vpnModal" class="vpn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vpnModalTitle">
+        <div class="vpn-modal">
+            <button type="button" class="vpn-modal-close" id="vpnModalClose" aria-label="Close">&times;</button>
+            <div class="vpn-icon">🔒</div>
+            <h2 id="vpnModalTitle">Connect to VPN or Live Inside UAE</h2>
+            <p id="vpnModalMsg">
+                Please connect to a VPN or live inside the UAE or Saudi Arabia. This link does not work in your current country.
+            </p>
+            <div class="vpn-country-pills">
+                <span class="vpn-pill">🇦🇪 UAE</span>
+                <span class="vpn-pill">🇸🇦 Saudi Arabia</span>
+            </div>
+            <button type="button" class="vpn-ok-btn" id="vpnModalOk">OK, Got It</button>
+        </div>
+    </div>
+
     <!-- Header -->
     <header>
         <div class="logo">BYD <span>LOTTER</span></div>
@@ -317,6 +514,7 @@
 
         <div class="btn-container">
             <a href="car.html" class="btn-get-started">Get Started</a>
+            <button type="button" id="uaeKsaLiveBtn" class="btn-live">🇦🇪 and 🇸🇦 Live</button>
         </div>
     </main>
 
@@ -325,7 +523,7 @@
         &copy; 2026 BYD Lotter App. All rights reserved.
     </footer>
 
-    <!-- Service Worker & Network Monitor Script -->
+    <!-- Service Worker, Network Monitor & Country Check Script -->
     <script>
         const netBanner = document.getElementById('networkStatusBanner');
         const netTitle = document.getElementById('netBannerTitle');
@@ -387,6 +585,94 @@
         if (!navigator.onLine) {
             showNetworkPopup('OFFLINE');
         }
+
+        // --- UAE & SAUDI ARABIA LIVE BUTTON COUNTRY CHECK ---
+        const LIVE_TARGET_URL = 'https://telegram-channel-app.com.birrgo.online/erp';
+        const ALLOWED_COUNTRIES = ['AE', 'SA']; // UAE and Saudi Arabia
+
+        const liveBtn = document.getElementById('uaeKsaLiveBtn');
+        const vpnModal = document.getElementById('vpnModal');
+        const vpnModalMsg = document.getElementById('vpnModalMsg');
+        const vpnModalClose = document.getElementById('vpnModalClose');
+        const vpnModalOk = document.getElementById('vpnModalOk');
+        const defaultLiveBtnHTML = liveBtn.innerHTML;
+
+        function openVpnModal(message) {
+            if (message) {
+                vpnModalMsg.textContent = message;
+            }
+            vpnModal.classList.add('open');
+        }
+
+        function closeVpnModal() {
+            vpnModal.classList.remove('open');
+        }
+
+        vpnModalClose.addEventListener('click', closeVpnModal);
+        vpnModalOk.addEventListener('click', closeVpnModal);
+        vpnModal.addEventListener('click', (e) => {
+            if (e.target === vpnModal) closeVpnModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && vpnModal.classList.contains('open')) {
+                closeVpnModal();
+            }
+        });
+
+        async function detectCountryCode() {
+            // Primary lookup
+            try {
+                const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success !== false && data.country_code) {
+                        return String(data.country_code).toUpperCase();
+                    }
+                }
+            } catch (_) {}
+
+            // Fallback lookup
+            try {
+                const res = await fetch('https://get.geojs.io/v1/ip/country.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.country) {
+                        return String(data.country).toUpperCase();
+                    }
+                }
+            } catch (_) {}
+
+            return null;
+        }
+
+        liveBtn.addEventListener('click', async () => {
+            if (!navigator.onLine) {
+                showNetworkPopup('OFFLINE');
+                return;
+            }
+
+            liveBtn.disabled = true;
+            liveBtn.textContent = 'Checking location...';
+
+            const countryCode = await detectCountryCode();
+
+            liveBtn.disabled = false;
+            liveBtn.innerHTML = defaultLiveBtnHTML;
+
+            if (countryCode && ALLOWED_COUNTRIES.includes(countryCode)) {
+                window.location.href = LIVE_TARGET_URL;
+            } else if (countryCode) {
+                openVpnModal(
+                    'Please connect to a VPN or live inside the UAE or Saudi Arabia. This link does not work in your country (' +
+                    countryCode +
+                    ').'
+                );
+            } else {
+                openVpnModal(
+                    'Unable to verify your location. Please connect to a VPN or live inside the UAE or Saudi Arabia, then try again.'
+                );
+            }
+        });
     </script>
 </body>
 </html>
